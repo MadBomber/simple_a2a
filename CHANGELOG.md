@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-23
+
 ### A2A 1.0
 
 The gem now implements A2A 1.0 (specification v1.0.1, JSON-RPC binding) and speaks real 0.3 to peers
@@ -33,6 +35,8 @@ Tasks saved by an earlier version hold the old state names. Convert or discard t
 
 ### Added
 
+- `Server::BrokerServer` — an agent at the server root that ranks the agents mounted beside it for a
+  request; see `examples/12_broker_agent` and `examples/13_custom_broker`.
 - Version negotiation by `A2A-Version` header or query parameter; `Compat::V03` for 0.3 clients and
   servers. A request without a version is 0.3, as the specification requires.
 - `A2A.client(protocol_version:, extensions:)`.
@@ -52,6 +56,7 @@ Tasks saved by an earlier version hold the old state names. Convert or discard t
 - An executor that raises leaves its task failed rather than working.
 - Error codes: -32007 is now `EXTENDED_CARD_NOT_CONFIGURED`, -32008 `EXTENSION_REQUIRED` and -32009
   `VERSION_NOT_SUPPORTED`.
+- Ruby 4.0 or later is required.
 - `jwt` 3.3.1 or later is required.
 
 ### Security
@@ -60,7 +65,13 @@ Tasks saved by an earlier version hold the old state names. Convert or discard t
   `allow_private_networks: true`.
 - `PushSender` without a private key no longer sends the literal token `no-key`.
 
-### Earlier unreleased changes
+## [0.3.1] - 2026-05-12
+
+### Added
+
+- `tasks/send` with the `id` of an interrupted task resumes it.
+
+## [0.3.0] - 2026-05-09
 
 ### Added
 
@@ -78,6 +89,29 @@ Tasks saved by an earlier version hold the old state names. Convert or discard t
   the task exists and that `webhookUrl` is present before storing.
 - `Server::PushConfigStore` — thread-safe in-memory store for `PushNotificationConfig` objects,
   keyed by task ID. One instance is created per `Server::App` automatically.
+- `examples/04_resubscribe` — two concurrent SSE subscribers demonstrating snapshot-on-join,
+  independent fan-out, and single-completion guarantees.
+- `examples/05_cancellation` — three concurrent `tasks/sendSubscribe` streams; one task is
+  cancelled mid-flight while the others complete normally.
+- `examples/06_push_notifications` — full push notification lifecycle: submit task, register
+  webhook, receive out-of-band HTTP POSTs per step, then get/list/delete the config with no
+  open SSE connection required.
+- `examples/07_agent_chaining` — three agents (`ReverseAgent`, `ShoutAgent`, `PipelineAgent`)
+  on one port via `A2A.multi_server`; the pipeline executor chains to the other two agents over
+  the protocol, invisible to the client.
+- `examples/08_interrupted_states` — `input_required` and `auth_required` interrupted states
+  demonstrated with `OrderAgent` (pauses for user input) and `VaultAgent` (blocks on wrong
+  token); each follow-up turn is a separate `tasks/send` threaded by `message.context_id`.
+- `examples/09_multipart` — all four `Part` types in one artifact: text summary, JSON metadata,
+  base64-encoded binary CSV, and URL reference; client uses `text?/json?/raw?/url?` predicates.
+- `examples/10_auth_headers` — `headers:` option on `A2A.client` with a Bearer token middleware;
+  agent card discovery is public while RPC calls require `Authorization: Bearer <token>`.
+- `examples/11_sqlite_storage` — persistent task storage across server restarts via
+  `SqliteStorage < A2A::Storage::Base` (WAL mode, mutex, JSON blobs); Brewfile + Gemfile pattern
+  keeps SQLite dependency out of the main gem.
+- MkDocs documentation pages for examples 05–11 (`cancellation`, `push-notifications`,
+  `agent-chaining`, `interrupted-states`, `multipart`, `auth-headers`, `sqlite-storage`).
+- `compare_agent2agent.md` — side-by-side comparison of A2A protocol operations at the repo root.
 
 ### Changed
 
@@ -85,6 +119,15 @@ Tasks saved by an earlier version hold the old state names. Convert or discard t
   observe the `canceled` state update in real time.
 - `Server::Base` and `Server::MultiAgent` no longer create an `EventRouter`; they inject a fresh
   `BroadcastRegistry` into each App subclass instead.
+- `Server::Base` now accepts a `push_config_store:` keyword so the executor and the App share
+  the same store instance (fixes injection gap).
+- README Examples section expanded to an 11-row table; `docs/examples/index.md` rebuilt with
+  a 3×4 SVG grid covering all demos.
+
+### Fixed
+
+- Removed phantom `simple_flow` runtime dependency from gemspec.
+- Added missing `digest` require (fixes JWT signing in push notification delivery).
 
 ### Removed
 
