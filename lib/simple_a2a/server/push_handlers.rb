@@ -8,59 +8,51 @@ module A2A
       def push_guard!
         return if self.class.agent_card&.capabilities&.push_notifications
 
-        raise PushNotificationNotSupportedError
+        raise PushNotificationNotSupportedError, "This agent does not support push notifications"
       end
 
 
-      def build_push_config!(cfg_h, task_id)
-        raise JsonRpc::InvalidParamsError, "pushNotificationConfig is required" unless cfg_h.is_a?(Hash)
-
-        config = Models::PushNotificationConfig.from_hash(cfg_h.merge("taskId" => task_id))
-        unless config.valid?
-          raise JsonRpc::InvalidParamsError,
-                "pushNotificationConfig.webhookUrl is required"
-        end
-
-        config
-      end
-
-
-      def handle_push_set(rpc_req)
+      def handle_push_create(params)
         push_guard!
-        params  = rpc_req.params || {}
-        task_id = params["id"] or raise JsonRpc::InvalidParamsError, "id is required"
-        config  = build_push_config!(params["pushNotificationConfig"], task_id)
-        self.class.storage.find!(task_id)
-        self.class.push_config_store.set(task_id, config)
-        result = { "id" => task_id, "pushNotificationConfig" => config.to_h }
-        JsonRpc::Response.success(id: rpc_req.id, result: result)
+        task = find_task!(params, "taskId")
+        store_push_config(task, params).to_h
       end
 
 
-      def handle_push_get(rpc_req)
+      def handle_push_get(params)
         push_guard!
-        params  = rpc_req.params || {}
-        task_id = params["id"] or raise JsonRpc::InvalidParamsError, "id is required"
-        config  = self.class.push_config_store.get(task_id)
-        result  = config ? { "id" => task_id, "pushNotificationConfig" => config.to_h } : nil
-        JsonRpc::Response.success(id: rpc_req.id, result: result)
+        task   = find_task!(params, "taskId")
+        # 0.3 clients may leave the config id out.
+        id     = protocol_version == Protocol::V0_3 ? params["id"] : Params.required(params, "id")
+        config = self.class.push_config_store.get(task.id, id)
+        raise TaskNotFoundError, "No such push notification config for task #{task.id}" unless config
+
+        config.to_h
       end
 
 
-      def handle_push_delete(rpc_req)
+      def handle_push_list(params)
         push_guard!
-        params  = rpc_req.params || {}
-        task_id = params["id"] or raise JsonRpc::InvalidParamsError, "id is required"
-        self.class.push_config_store.delete(task_id)
-        JsonRpc::Response.success(id: rpc_req.id, result: nil)
+        task = find_task!(params, "taskId")
+        { "configs" => self.class.push_config_store.list(task.id).map(&:to_h), "nextPageToken" => "" }
       end
 
 
-      def handle_push_list(rpc_req)
+      def handle_push_delete(params)
         push_guard!
-        configs = self.class.push_config_store.list
-        result  = configs.map { |tid, cfg| { "id" => tid, "pushNotificationConfig" => cfg.to_h } }
-        JsonRpc::Response.success(id: rpc_req.id, result: result)
+        task = find_task!(params, "taskId")
+        self.class.push_config_store.delete(task.id, Params.required(params, "id"))
+        {}
+      end
+
+
+      # @param hash [Hash] a TaskPushNotificationConfig
+      def store_push_config(task, hash)
+        config = Models::TaskPushNotificationConfig.from_hash(hash)
+        Params.invalid!("url", "url is required") unless config.valid?
+
+        config.protocol_version = protocol_version
+        self.class.push_config_store.set(task.id, config)
       end
     end
   end

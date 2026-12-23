@@ -9,7 +9,8 @@ server = A2A::Server::Base.new(
   agent_card:  card,        # A2A::Models::AgentCard (required)
   executor:    MyExecutor.new,  # A2A::Server::AgentExecutor subclass (required)
   storage:     A2A::Storage::Memory.new,  # default
-  push_sender: nil,         # A2A::Server::PushSender instance, optional
+  push_sender: nil,         # A2A::Server::PushSender; needed to deliver to webhooks
+  extended_agent_card: nil, # AgentCard, or a callable given the Rack env
   host:        "localhost", # default
   port:        9292         # default
 )
@@ -49,10 +50,11 @@ Each entry in `agents` accepts the same core configuration used by `Server::Base
 
 | Key | Required | Description |
 |---|---|---|
-| `:agent_card` | Yes | AgentCard returned by that path's `/agentCard` endpoint |
+| `:agent_card` | Yes | AgentCard returned by that path's `/.well-known/agent-card.json` endpoint |
 | `:executor` | Yes | Executor that handles requests for that path |
 | `:storage` | No | Storage backend for that path; defaults to `A2A::Storage::Memory.new` |
 | `:push_sender` | No | Push notification sender for that path |
+| `:extended_agent_card` | No | Card for authenticated clients, or a callable |
 
 For a runnable example, see the [Multi-Agent LLM Research demo](../../examples/llm-research.md).
 
@@ -74,7 +76,7 @@ class MyExecutor < A2A::Server::AgentExecutor
 
   # Optional: handle task cancellation
   def cancel(ctx)
-    # default implementation calls ctx.task.cancel! and emits a final status event
+    # default implementation calls ctx.task.cancel! and emits the status
     super
   end
 end
@@ -96,15 +98,17 @@ ctx.event_router  # => A2A::Server::TaskBroadcast (duck-typed — responds to #p
 ctx.config        # => Hash (arbitrary per-request config, default {})
 
 ctx.save_task           # persists task to storage
-ctx.emit_status(final: false)          # publishes TaskStatusUpdateEvent
+ctx.emit_status         # publishes TaskStatusUpdateEvent
 ctx.emit_artifact(artifact, append: false, last_chunk: false)  # publishes TaskArtifactUpdateEvent
 ```
+
+`emit_status(final: true)` from earlier versions is accepted and ignored: 1.0 derives it from the state.
 
 ---
 
 ## Server::ResumeContext
 
-A `Context` subclass for resumed tasks (after `input_required` or `auth_required`).
+Passed instead of `Context` when a message names a task that was waiting (`input_required` or `auth_required`). `ctx.task` is the waiting task and `ctx.message` the message that started it.
 
 ```ruby
 # Additional attribute:
@@ -142,43 +146,40 @@ registry.find(task_id)                  # => TaskBroadcast or nil
 registry.unregister(task_id)            # called when the executor finishes
 ```
 
-`tasks/resubscribe` and `tasks/cancel` use `registry.find` to locate the live broadcast for a running task.
+`SubscribeToTask` and `CancelTask` use `registry.find` to locate the live broadcast for a running task.
 
 ---
 
 ## Server::PushConfigStore
 
-In-memory store for push notification configurations, keyed by task ID. One instance is created per `Server::App` and exposed as `App.push_config_store`. You rarely interact with this directly — the four `tasks/pushNotification/*` handlers use it automatically.
+In-memory store of webhooks, by task and config ID. One is created per `Server::App`; you rarely use it directly.
 
 ```ruby
 store = A2A::Server::PushConfigStore.new
 
-store.set(task_id, config)   # => config — stores or replaces the config for this task
-store.get(task_id)           # => PushNotificationConfig or nil
-store.delete(task_id)        # => the deleted config or nil
-store.list                   # => { task_id => config, … } snapshot
+store.set(task_id, config)        # => config, with its id and task_id filled in
+store.get(task_id)                # => the first config, or nil
+store.get(task_id, config_id)     # => TaskPushNotificationConfig or nil
+store.list(task_id)               # => [config, …]
+store.delete(task_id, config_id)  # without config_id, deletes all the task's configs
 ```
 
 ---
 
 ## Server::PushSender
 
-Delivers webhook push notifications.
+Delivers one event to one webhook. The server calls it; see the [guide](../../guides/push-notifications.md).
 
 ```ruby
 sender = A2A::Server::PushSender.new(
-  private_key: OpenSSL::PKey::RSA.generate(2048),  # for JWT signing
+  private_key: OpenSSL::PKey::RSA.new(pem),  # to sign JWTs, optional
   key_id:      "my-key-id",
-  issuer:      "my-agent"
+  issuer:      "my-agent",
+  allow_private_networks: false              # default
 )
 
-sender.deliver(push_config, event)   # => true (success) or false (failure)
+sender.deliver(config, event)   # => true (success) or false (failure)
 ```
-
-Schemes:
-
-- `"bearer"` — signs a JWT with `RS256` and sends `Authorization: Bearer <token>`
-- `"token"` — sends the static value as `Authorization: Token <value>` (or custom header)
 
 ---
 
@@ -190,5 +191,6 @@ The Roda-based Rack application. You don't instantiate this directly — `Server
 
 | Method | Path | Description |
 |---|---|---|
-| `GET` | `/agentCard` | Returns the AgentCard as JSON |
+| `GET` | `/.well-known/agent-card.json` | Returns the AgentCard as JSON |
+| `GET` | `/agentCard` | The same card, at the path used before 1.0 |
 | `POST` | `/` | JSON-RPC 2.0 dispatch |

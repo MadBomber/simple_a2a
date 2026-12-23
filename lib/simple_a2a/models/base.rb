@@ -38,7 +38,8 @@ module A2A
 
         def find_value(hash, name)
           camel = camelize(name)
-          hash[camel] || hash[camel.to_sym] || hash[name.to_s] || hash[name]
+          key   = [camel, camel.to_sym, name.to_s, name].find { |k| hash.key?(k) }
+          key && hash[key]
         end
 
 
@@ -51,6 +52,7 @@ module A2A
         def coerce(val, type)
           return val if type.nil?
           return coerce_array(val, type[0]) if type.is_a?(Array)
+          return coerce_map(val, type[:map]) if type.is_a?(Hash)
           return val if val.is_a?(type)
           return type.from_hash(val) if val.is_a?(Hash) && type.respond_to?(:from_hash)
 
@@ -62,6 +64,14 @@ module A2A
           return val unless val.is_a?(Array)
 
           val.map { |v| coerce(v, item_type) }
+        end
+
+
+        # type: { map: Klass } declares a String => Klass map.
+        def coerce_map(val, item_type)
+          return val unless val.is_a?(Hash)
+
+          val.transform_values { |v| coerce(v, item_type) }
         end
       end
 
@@ -90,7 +100,7 @@ module A2A
 
       def valid?
         self.class.attributes.all? do |name, opts|
-          !opts[:required] || !send(name).nil?
+          !opts[:required] || filled?(send(name))
         end
       end
 
@@ -109,6 +119,12 @@ module A2A
       end
 
 
+      # A required array must hold at least one element (spec 5.7).
+      def filled?(val)
+        !val.nil? && !(val.is_a?(Array) && val.empty?)
+      end
+
+
       def resolve_default(default)
         default.respond_to?(:call) ? default.call : default
       end
@@ -119,7 +135,7 @@ module A2A
         when Base  then val.to_h
         when Array then val.map { |v| serialize(v) }
         when Hash  then val.transform_values { |v| serialize(v) }
-        when Time  then val.iso8601
+        when Time  then Protocol.timestamp(val)
         else            val
         end
       end

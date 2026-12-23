@@ -87,7 +87,7 @@ dispatch_results = routing_results.map do |r|
     next { matched: false }
   end
 
-  agent_url = top_card.dig("interfaces", 0, "url")
+  agent_url = top_card.dig("supportedInterfaces", 0, "url")
   agent     = A2A.client(url: agent_url)
   result    = agent.send_task(message: A2A::Models::Message.user(r[:query][:text]))
   reply     = result.artifacts.first&.parts&.first&.text || "(no reply)"
@@ -124,7 +124,7 @@ standalone_ok = standalone_calls.map do |sc|
   )
   reply  = result.artifacts.first&.parts&.first&.text || "(no reply)"
   state  = result.status.state
-  ok     = state == "completed" && !reply.empty?
+  ok     = state == A2A::Models::Types::TaskState::COMPLETED && !reply.empty?
 
   puts "  #{sc[:name]} (#{sc[:url]})"
   puts "    Card     : #{card.name} v#{card.version}"
@@ -145,8 +145,8 @@ puts "=== Verification Summary ==="
 puts
 
 rfc_ok           = card_hash["name"] == "Service Broker"
-routing_ok       = routing_results.all? { |r| r[:task_state] == "completed" && !r[:cards].empty? }
-dispatch_ok      = dispatch_results.compact.all? { |r| r[:matched] && r[:state] == "completed" }
+routing_ok       = routing_results.all? { |r| r[:task_state] == A2A::Models::Types::TaskState::COMPLETED && !r[:cards].empty? }
+dispatch_ok      = dispatch_results.compact.all? { |r| r[:matched] && r[:state] == A2A::Models::Types::TaskState::COMPLETED }
 standalone_all   = standalone_ok.all?
 
 puts "  RFC 8615 discovery returned broker card : #{rfc_ok         ? 'PASS' : 'FAIL'}"

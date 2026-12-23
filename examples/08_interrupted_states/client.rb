@@ -11,16 +11,16 @@
 #   Scenario A — input_required (OrderAgent):
 #     Turn 1: client sends an initial request → agent pauses with input_required
 #             and a question in status.message
-#     Turn 2: client reads the question, sends the answer with the same
-#             context_id → agent completes the task
+#     Turn 2: client reads the question, sends the answer with the
+#             task's ID → agent completes the task
 #
 #   Scenario B — auth_required (VaultAgent):
 #     Turn 1: client requests protected data → agent pauses with auth_required
 #     Turn 2: client sends the wrong token → agent stays in auth_required
 #     Turn 3: client sends the correct token → agent completes the task
 #
-# Each turn is a separate tasks/send call. The agents use message.context_id
-# to thread the conversation across calls.
+# Each turn is a separate SendMessage call. A follow-up carries the task's
+# ID, so all turns of a scenario belong to one task.
 
 require_relative "../common_config"
 
@@ -30,11 +30,12 @@ VAULT_URL = "#{BASE_URL}/vault"
 
 def divider = puts("─" * 60)
 
-def msg(text, context_id:)
-  A2A::Models::Message.new(
-    role:       A2A::Models::Types::Role::USER,
-    parts:      [A2A::Models::Part.text(text)],
-    context_id: context_id
+# Sends one turn; pass the task to continue it.
+def say(client, text, task: nil)
+  client.send_message(
+    message:    A2A::Models::Message.user(text),
+    task_id:    task&.id,
+    context_id: task&.context_id
   )
 end
 
@@ -56,23 +57,20 @@ puts "=== Scenario A: input_required (OrderAgent) ==="
 puts
 
 order = A2A.client(url: ORDER_URL)
-conv_a = SecureRandom.uuid
 
-puts "  context_id: #{conv_a[0, 8]}…"
-puts
 
 # Turn 1 — agent doesn't know what to make yet
-task_a1 = order.send_task(message: msg("I'd like to place an order", context_id: conv_a))
+task_a1 = say(order, "I'd like to place an order")
 show_task("turn 1", task_a1)
 
-abort "Expected input_required, got #{task_a1.status.state}" unless task_a1.status.state == "input_required"
+abort "Expected input_required, got #{task_a1.status.state}" unless task_a1.status.state == A2A::Models::Types::TaskState::INPUT_REQUIRED
 
 puts
 puts "  Client reads the question and answers: 'pasta'"
 puts
 
-# Turn 2 — client answers with the same context_id
-task_a2 = order.send_task(message: msg("pasta", context_id: conv_a))
+# Turn 2 — client answers with the task's ID
+task_a2 = say(order, "pasta", task: task_a1)
 show_task("turn 2", task_a2)
 
 divider
@@ -85,33 +83,30 @@ puts "=== Scenario B: auth_required (VaultAgent) ==="
 puts
 
 vault  = A2A.client(url: VAULT_URL)
-conv_b = SecureRandom.uuid
 
-puts "  context_id: #{conv_b[0, 8]}…"
-puts
 
 # Turn 1 — agent demands a token
-task_b1 = vault.send_task(message: msg("show me the secret data", context_id: conv_b))
+task_b1 = say(vault, "show me the secret data")
 show_task("turn 1", task_b1)
 
-abort "Expected auth_required, got #{task_b1.status.state}" unless task_b1.status.state == "auth_required"
+abort "Expected auth_required, got #{task_b1.status.state}" unless task_b1.status.state == A2A::Models::Types::TaskState::AUTH_REQUIRED
 
 puts
 puts "  Client sends the wrong token: 'wrong-token'"
 puts
 
 # Turn 2 — wrong token; agent stays blocked
-task_b2 = vault.send_task(message: msg("wrong-token", context_id: conv_b))
+task_b2 = say(vault, "wrong-token", task: task_b1)
 show_task("turn 2", task_b2)
 
-abort "Expected auth_required, got #{task_b2.status.state}" unless task_b2.status.state == "auth_required"
+abort "Expected auth_required, got #{task_b2.status.state}" unless task_b2.status.state == A2A::Models::Types::TaskState::AUTH_REQUIRED
 
 puts
 puts "  Client sends the correct token: 'open-sesame'"
 puts
 
 # Turn 3 — correct token; agent unlocks
-task_b3 = vault.send_task(message: msg("open-sesame", context_id: conv_b))
+task_b3 = say(vault, "open-sesame", task: task_b2)
 show_task("turn 3", task_b3)
 
 divider
@@ -122,18 +117,20 @@ divider
 puts
 puts "=== Verification ==="
 
-a_paused   = task_a1.status.state == "input_required"
-a_asked    = task_a1.status.message&.include?("Options:")
-a_complete = task_a2.status.state == "completed"
+a_paused   = task_a1.status.state == A2A::Models::Types::TaskState::INPUT_REQUIRED
+a_asked    = task_a1.status.message&.text_content&.include?("Options:")
+a_same     = task_a2.id == task_a1.id
+a_complete = task_a2.status.state == A2A::Models::Types::TaskState::COMPLETED
 a_artifact = task_a2.artifacts&.first&.parts&.first&.text&.include?("pasta")
 
-b_blocked1  = task_b1.status.state == "auth_required"
-b_blocked2  = task_b2.status.state == "auth_required"
-b_complete  = task_b3.status.state == "completed"
+b_blocked1  = task_b1.status.state == A2A::Models::Types::TaskState::AUTH_REQUIRED
+b_blocked2  = task_b2.status.state == A2A::Models::Types::TaskState::AUTH_REQUIRED
+b_complete  = task_b3.status.state == A2A::Models::Types::TaskState::COMPLETED
 b_artifact  = task_b3.artifacts&.first&.parts&.first&.text&.include?("treasure")
 
 puts "  [order] turn 1 paused with input_required : #{a_paused   ? 'PASS' : 'FAIL'}"
 puts "  [order] turn 1 included a question        : #{a_asked    ? 'PASS' : 'FAIL'}"
+puts "  [order] both turns belong to one task     : #{a_same ? 'PASS' : 'FAIL'}"
 puts "  [order] turn 2 completed after answer     : #{a_complete ? 'PASS' : 'FAIL'}"
 puts "  [order] turn 2 artifact mentions pasta    : #{a_artifact ? 'PASS' : 'FAIL'}"
 puts
@@ -143,6 +140,6 @@ puts "  [vault] turn 3 completed after good token : #{b_complete ? 'PASS' : 'FAI
 puts "  [vault] turn 3 artifact contains secret   : #{b_artifact ? 'PASS' : 'FAIL'}"
 puts
 
-all_ok = a_paused && a_asked && a_complete && a_artifact &&
+all_ok = a_paused && a_asked && a_same && a_complete && a_artifact &&
          b_blocked1 && b_blocked2 && b_complete && b_artifact
 puts(all_ok ? "All assertions passed." : "One or more assertions failed.")

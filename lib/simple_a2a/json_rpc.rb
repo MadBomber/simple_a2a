@@ -15,9 +15,10 @@ module A2A
       PUSH_NOT_SUPPORTED      = -32_003
       UNSUPPORTED_OPERATION   = -32_004
       CONTENT_TYPE_NOT_SUPPORTED = -32_005
-      INVALID_AGENT_RESPONSE  = -32_006
-      EXTENSION_REQUIRED      = -32_007
-      VERSION_NOT_SUPPORTED   = -32_008
+      INVALID_AGENT_RESPONSE = -32_006
+      EXTENDED_CARD_NOT_CONFIGURED = -32_007
+      EXTENSION_REQUIRED      = -32_008
+      VERSION_NOT_SUPPORTED   = -32_009
     end
 
 
@@ -54,7 +55,17 @@ module A2A
     # JSON-RPC specific errors (not A2A domain errors)
     class ParseError < A2A::Error; end
     class InvalidRequestError < A2A::Error; end
-    class InvalidParamsError  < A2A::Error; end
+
+
+    class InvalidParamsError < A2A::Error
+      # The request field at fault, e.g. "message.parts".
+      attr_reader :field
+
+      def initialize(message = nil, field: nil)
+        super(message)
+        @field = field
+      end
+    end
 
 
     class Response
@@ -70,6 +81,8 @@ module A2A
                                               "Content type not supported"],
         A2A::InvalidAgentResponseError => [ErrorCode::INVALID_AGENT_RESPONSE,
                                            "Invalid agent response"],
+        A2A::ExtendedAgentCardNotConfiguredError => [ErrorCode::EXTENDED_CARD_NOT_CONFIGURED,
+                                                     "Extended agent card not configured"],
         A2A::ExtensionSupportRequiredError => [ErrorCode::EXTENSION_REQUIRED,
                                                "Extension required"],
         A2A::VersionNotSupportedError => [ErrorCode::VERSION_NOT_SUPPORTED,
@@ -94,15 +107,60 @@ module A2A
 
       def self.from_error(id:, error:)
         code, msg = classify(error)
-        error(id: id, code: code, message: msg)
+        error(id: id, code: code, message: msg, data: details(error))
       end
 
 
       def self.classify(error)
-        entry = ERROR_MAP.find { |klass, _| error.is_a?(klass) }
-        code, default_msg = entry ? entry.last : [ErrorCode::INTERNAL_ERROR, "Internal error"]
-        [code, error.message || default_msg]
+        code, default_msg = lookup(error) || [ErrorCode::INTERNAL_ERROR, "Internal error"]
+        # An exception raised without a message reports its own class name.
+        message = error.message == error.class.name ? default_msg : error.message
+        [code, message]
       end
+
+
+      # The exception a client should raise for an error object it received.
+      def self.to_exception(error)
+        klass, = ERROR_MAP.find { |_, (code, _)| code == error["code"] }
+        (klass || A2A::Error).new(error["message"])
+      end
+
+
+      # google.rpc detail objects for error.data (spec 9.5), nil when there is
+      # nothing to add to the code and message.
+      def self.details(error)
+        case error
+        when InvalidParamsError                          then bad_request(error)
+        when ParseError, InvalidRequestError             then nil
+        when A2A::Error then lookup(error) && [error_info(error)]
+        end
+      end
+
+
+      def self.lookup(error)
+        ERROR_MAP.find { |klass, _| error.is_a?(klass) }&.last
+      end
+      private_class_method :lookup
+
+
+      def self.bad_request(error)
+        return unless error.field
+
+        [{ "@type" => "type.googleapis.com/google.rpc.BadRequest",
+           "fieldViolations" => [{ "field" => error.field, "description" => error.message }] }]
+      end
+      private_class_method :bad_request
+
+
+      def self.error_info(error)
+        reason = error.class.name.split("::").last.delete_suffix("Error")
+                      .gsub(/([a-z])([A-Z])/, '\1_\2').upcase
+        { "@type" => "type.googleapis.com/google.rpc.ErrorInfo",
+          "reason" => reason,
+          "domain" => "a2a-protocol.org",
+          "metadata" => error.metadata.merge("timestamp" => Protocol.timestamp) }
+      end
+      private_class_method :error_info
     end
   end
 end

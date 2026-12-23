@@ -110,15 +110,12 @@ card = A2A::Models::AgentCard.new(
   skills: [
     A2A::Models::AgentSkill.new(
       name:        "echo",
-      description: "Echoes any text back with a completion timestamp"
+      description: "Echoes any text back with a completion timestamp",
+      tags:        ["echo"]
     )
   ],
-  interfaces: [
-    A2A::Models::AgentInterface.new(
-      type:    "json-rpc",
-      url:     "http://localhost:9292",
-      version: "1.0"
-    )
+  supported_interfaces: [
+    A2A::Models::AgentInterface.new(url: "http://localhost:9292")
   ]
 )
 

@@ -97,14 +97,10 @@ def make_card(name:, description:, skill:, path:)
     description:  description,
     capabilities: A2A::Models::AgentCapabilities.new,
     skills: [
-      A2A::Models::AgentSkill.new(name: skill, description: description)
+      A2A::Models::AgentSkill.new(name: skill, description: description, tags: [skill])
     ],
-    interfaces: [
-      A2A::Models::AgentInterface.new(
-        type:    "json-rpc",
-        url:     "#{BASE_URL}#{path}",
-        version: "1.0"
-      )
+    supported_interfaces: [
+      A2A::Models::AgentInterface.new(url: "#{BASE_URL}#{path}")
     ]
   )
 end

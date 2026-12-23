@@ -191,7 +191,7 @@ dispatch_results = synonym_queries.map.with_index do |q, i|
   top   = cards.first
   next { ok: false, name: "(no match)" } unless top
 
-  url    = top.dig("interfaces", 0, "url")
+  url    = top.dig("supportedInterfaces", 0, "url")
   result = A2A.client(url: url).send_task(message: A2A::Models::Message.user(q[:text]))
   reply  = result.artifacts.first&.parts&.first&.text || "(no reply)"
   conf   = top.dig("brokerMeta", "confidence")
@@ -201,7 +201,7 @@ dispatch_results = synonym_queries.map.with_index do |q, i|
   puts "    Reply : #{reply.lines.first&.strip}"
   puts
 
-  { ok: result.status.state == "completed", name: top["name"] }
+  { ok: result.status.state == A2A::Models::Types::TaskState::COMPLETED, name: top["name"] }
 end
 
 divider

@@ -1,7 +1,17 @@
 # frozen_string_literal: true
 
 module A2A
-  class Error < StandardError; end
+  class Error < StandardError
+    # String-to-String details sent to the client with the error.
+    attr_reader :metadata
+
+    def initialize(message = nil, metadata: {})
+      super(message)
+      @metadata = metadata
+    end
+  end
+
+
   class ConfigurationError < Error; end
   class TaskNotFoundError < Error; end
   class TaskNotCancelableError < Error; end
@@ -9,7 +19,7 @@ module A2A
   class UnsupportedOperationError < Error; end
   class ContentTypeNotSupportedError < Error; end
   class InvalidAgentResponseError < Error; end
+  class ExtendedAgentCardNotConfiguredError < Error; end
   class ExtensionSupportRequiredError < Error; end
   class VersionNotSupportedError < Error; end
-  class ExtendedAgentCardNotConfiguredError < Error; end
 end

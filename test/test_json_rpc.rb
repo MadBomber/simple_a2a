@@ -172,6 +172,22 @@ class TestJsonRpcResponse < Minitest::Test
 end
 
 
+class TestJsonRpcErrorDetails < Minitest::Test
+  R = A2A::JsonRpc::Response
+
+  def test_default_message_when_raised_without_one
+    assert_equal [-32_009, "Version not supported"], R.classify(A2A::VersionNotSupportedError.new)
+  end
+
+
+  def test_only_known_errors_have_details
+    assert_equal "VERSION_NOT_SUPPORTED", R.details(A2A::VersionNotSupportedError.new).first["reason"]
+    [RuntimeError.new("x"), A2A::Error.new("x"), A2A::JsonRpc::ParseError.new("x"),
+     A2A::JsonRpc::InvalidParamsError.new("x")].each { |error| assert_nil R.details(error) }
+  end
+end
+
+
 class TestJsonRpcErrorCodes < Minitest::Test
   def test_all_standard_codes_defined
     assert_equal(-32_700, A2A::JsonRpc::ErrorCode::PARSE_ERROR)
@@ -189,7 +205,8 @@ class TestJsonRpcErrorCodes < Minitest::Test
     assert_equal(-32_004, A2A::JsonRpc::ErrorCode::UNSUPPORTED_OPERATION)
     assert_equal(-32_005, A2A::JsonRpc::ErrorCode::CONTENT_TYPE_NOT_SUPPORTED)
     assert_equal(-32_006, A2A::JsonRpc::ErrorCode::INVALID_AGENT_RESPONSE)
-    assert_equal(-32_007, A2A::JsonRpc::ErrorCode::EXTENSION_REQUIRED)
-    assert_equal(-32_008, A2A::JsonRpc::ErrorCode::VERSION_NOT_SUPPORTED)
+    assert_equal(-32_007, A2A::JsonRpc::ErrorCode::EXTENDED_CARD_NOT_CONFIGURED)
+    assert_equal(-32_008, A2A::JsonRpc::ErrorCode::EXTENSION_REQUIRED)
+    assert_equal(-32_009, A2A::JsonRpc::ErrorCode::VERSION_NOT_SUPPORTED)
   end
 end

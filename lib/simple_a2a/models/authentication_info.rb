@@ -2,10 +2,10 @@
 
 module A2A
   module Models
+    # Sent to a webhook as "Authorization: <scheme> <credentials>".
     class AuthenticationInfo < Base
-      attribute :scheme,      required: true
-      attribute :value,       required: true
-      attribute :header_name
+      attribute :scheme, required: true
+      attribute :credentials
     end
   end
 end

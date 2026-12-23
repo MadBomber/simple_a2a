@@ -46,11 +46,11 @@ The `examples/` directory contains eleven runnable demo applications that exerci
     <text x="30"  y="47"  fill="#e2e8f0" font-size="17" font-weight="700">01 Basic Usage</text>
     <text x="30"  y="67"  fill="#93c5fd" font-size="12">JSON-RPC request/response</text>
     <text x="30"  y="85"  fill="#cbd5e1" font-size="12">agent card discovery</text>
-    <text x="30"  y="103" fill="#cbd5e1" font-size="12">tasks/send · get · list · errors</text>
+    <text x="30"  y="103" fill="#cbd5e1" font-size="12">SendMessage · get · list · errors</text>
 
     <!-- 02 Streaming -->
     <text x="300" y="47"  fill="#e2e8f0" font-size="17" font-weight="700">02 Streaming</text>
-    <text x="300" y="67"  fill="#86efac" font-size="12">tasks/sendSubscribe · SSE</text>
+    <text x="300" y="67"  fill="#86efac" font-size="12">SendStreamingMessage · SSE</text>
     <text x="300" y="85"  fill="#cbd5e1" font-size="12">working / completed status</text>
     <text x="300" y="103" fill="#cbd5e1" font-size="12">incremental artifact chunks</text>
 
@@ -62,20 +62,20 @@ The `examples/` directory contains eleven runnable demo applications that exerci
 
     <!-- 04 Resubscribe -->
     <text x="30"  y="167" fill="#e2e8f0" font-size="17" font-weight="700">04 Resubscribe</text>
-    <text x="30"  y="187" fill="#93c5fd" font-size="12">tasks/resubscribe</text>
+    <text x="30"  y="187" fill="#93c5fd" font-size="12">SubscribeToTask</text>
     <text x="30"  y="205" fill="#cbd5e1" font-size="12">mid-stream join · snapshot</text>
     <text x="30"  y="223" fill="#cbd5e1" font-size="12">concurrent subscribers</text>
 
     <!-- 05 Cancellation -->
     <text x="300" y="167" fill="#e2e8f0" font-size="17" font-weight="700">05 Cancellation</text>
-    <text x="300" y="187" fill="#fcd34d" font-size="12">tasks/cancel</text>
+    <text x="300" y="187" fill="#fcd34d" font-size="12">CancelTask</text>
     <text x="300" y="205" fill="#cbd5e1" font-size="12">concurrent tasks · lifecycle</text>
     <text x="300" y="223" fill="#cbd5e1" font-size="12">cooperative cancellation</text>
 
     <!-- 06 Push Notifications -->
     <text x="570" y="167" fill="#e2e8f0" font-size="17" font-weight="700">06 Push Notifications</text>
     <text x="570" y="187" fill="#86efac" font-size="12">pushNotification/set/get/del</text>
-    <text x="570" y="205" fill="#cbd5e1" font-size="12">webhook delivery · PushSender</text>
+    <text x="570" y="205" fill="#cbd5e1" font-size="12">webhook delivery</text>
     <text x="570" y="223" fill="#cbd5e1" font-size="12">out-of-band events</text>
 
     <!-- 07 Agent Chaining -->

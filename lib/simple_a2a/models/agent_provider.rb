@@ -3,9 +3,8 @@
 module A2A
   module Models
     class AgentProvider < Base
-      attribute :name, required: true
-      attribute :url
-      attribute :description
+      attribute :organization, required: true
+      attribute :url,          required: true
     end
   end
 end

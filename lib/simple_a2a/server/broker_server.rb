@@ -29,7 +29,8 @@ module A2A
     class BrokerServer
       DEFAULT_BROKER_SKILL = Models::AgentSkill.new(
         name: "Agent Matcher",
-        description: "Evaluates a service request and returns a ranked array of matching agent cards."
+        description: "Evaluates a service request and returns a ranked array of matching agent cards.",
+        tags: %w[broker discovery routing]
       ).freeze
 
       def initialize(agents:, broker_card: nil, broker_executor: nil, host: "localhost", port: 9292)
@@ -46,8 +47,8 @@ module A2A
         executor = @broker_executor || BrokerExecutor.new(registry: registry)
         card     = @broker_card     || default_broker_card
 
-        url_map = { "/" => build_app(card, executor) }
-        @agents.each { |path, cfg| url_map[path] = build_app(cfg[:agent_card], cfg[:executor], cfg: cfg) }
+        url_map = { "/" => App.build(agent_card: card, executor: executor) }
+        @agents.each { |path, cfg| url_map[path] = App.build(**cfg) }
 
         Rack::URLMap.new(url_map)
       end
@@ -71,22 +72,9 @@ module A2A
                        "for agents hosted on this server.",
           version: "1.0.0",
           capabilities: Models::AgentCapabilities.new,
-          interfaces: [],
+          supported_interfaces: [Models::AgentInterface.new(url: "http://#{@host}:#{@port}/")],
           skills: [DEFAULT_BROKER_SKILL]
         )
-      end
-
-
-      def build_app(card, executor, cfg: {})
-        klass = Class.new(App)
-        klass.configure(
-          agent_card: card,
-          storage: cfg[:storage] || Storage::Memory.new,
-          executor: executor,
-          broadcast_registry: BroadcastRegistry.new,
-          push_sender: cfg[:push_sender]
-        )
-        klass.freeze.app
       end
     end
   end

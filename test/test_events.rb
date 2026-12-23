@@ -12,27 +12,27 @@ class TestTaskStatusUpdateEvent < Minitest::Test
     ev = A2A::Models::TaskStatusUpdateEvent.new(
       task_id: "t-1",
       context_id: "c-1",
-      status: make_status("working")
+      status: make_status("TASK_STATE_WORKING")
     )
     assert ev.valid?
     assert_equal "t-1", ev.task_id
     assert_equal "c-1", ev.context_id
-    assert_equal "working", ev.status.state
+    assert_equal "TASK_STATE_WORKING", ev.status.state
   end
 
 
-  def test_final_defaults_false
+  def test_not_final_while_working
     ev = A2A::Models::TaskStatusUpdateEvent.new(
-      task_id: "t-1", context_id: "c-1", status: make_status("working")
+      task_id: "t-1", context_id: "c-1", status: make_status("TASK_STATE_WORKING")
     )
     refute ev.final?
   end
 
 
-  def test_final_true
+  def test_final_when_terminal
     ev = A2A::Models::TaskStatusUpdateEvent.new(
       task_id: "t-1", context_id: "c-1",
-      status: make_status("completed"), final: true
+      status: make_status("TASK_STATE_COMPLETED")
     )
     assert ev.final?
   end
@@ -40,7 +40,7 @@ class TestTaskStatusUpdateEvent < Minitest::Test
 
   def test_invalid_without_task_id
     ev = A2A::Models::TaskStatusUpdateEvent.new(
-      task_id: nil, context_id: "c-1", status: make_status("working")
+      task_id: nil, context_id: "c-1", status: make_status("TASK_STATE_WORKING")
     )
     refute ev.valid?
   end
@@ -49,12 +49,13 @@ class TestTaskStatusUpdateEvent < Minitest::Test
   def test_to_h_roundtrip
     ev = A2A::Models::TaskStatusUpdateEvent.new(
       task_id: "t-1", context_id: "c-1",
-      status: make_status("completed"), final: true
+      status: make_status("TASK_STATE_COMPLETED")
     )
     h = ev.to_h
     assert_equal "t-1", h["taskId"]
-    assert_equal true, h["final"]
-    assert_equal "completed", h["status"]["state"]
+    refute h.key?("final")
+    refute h.key?("type")
+    assert_equal "TASK_STATE_COMPLETED", h["status"]["state"]
   end
 
 
@@ -62,12 +63,11 @@ class TestTaskStatusUpdateEvent < Minitest::Test
     h = {
       "taskId" => "t-1",
       "contextId" => "c-1",
-      "status" => { "state" => "failed", "timestamp" => "2026-01-01T00:00:00Z" },
-      "final" => true
+      "status" => { "state" => "TASK_STATE_FAILED", "timestamp" => "2026-01-01T00:00:00Z" }
     }
     ev = A2A::Models::TaskStatusUpdateEvent.from_hash(h)
     assert_instance_of A2A::Models::TaskStatus, ev.status
-    assert_equal "failed", ev.status.state
+    assert_equal "TASK_STATE_FAILED", ev.status.state
     assert ev.final?
   end
 end

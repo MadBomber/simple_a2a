@@ -40,6 +40,7 @@ end
 # Require files that don't follow Zeitwerk naming conventions first
 require_relative "simple_a2a/version"
 require_relative "simple_a2a/errors"
+require_relative "simple_a2a/protocol"
 
 loader = Zeitwerk::Loader.for_gem
 loader.inflector.inflect(
@@ -49,6 +50,7 @@ loader.inflector.inflect(
 loader.ignore(
   "#{__dir__}/simple_a2a/version.rb",
   "#{__dir__}/simple_a2a/errors.rb",
+  "#{__dir__}/simple_a2a/protocol.rb",
   "#{__dir__}/simple_a2a/json_rpc.rb"
 )
 loader.setup

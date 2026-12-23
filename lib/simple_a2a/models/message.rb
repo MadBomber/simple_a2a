@@ -42,8 +42,12 @@ module A2A
       end
 
 
+      def to_s = text_content
+
+
       def valid?
-        !role.nil? && !parts.nil? && !parts.empty?
+        Types::Role::ALL.include?(role) && parts.is_a?(Array) && parts.any? &&
+          parts.all? { |part| part.is_a?(Part) && part.valid? }
       end
     end
   end

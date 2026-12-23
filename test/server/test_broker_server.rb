@@ -24,7 +24,8 @@ class TestBrokerServer < Minitest::Test
       version: "1.0",
       capabilities: M::AgentCapabilities.new,
       skills: [M::AgentSkill.new(name: skill_name)],
-      interfaces: [M::AgentInterface.new(type: "json-rpc", url: "http://localhost", version: "1.0")]
+      supported_interfaces: [M::AgentInterface.new(protocol_binding: "JSONRPC", url: "http://localhost",
+                                                   protocol_version: "1.0")]
     )
   end
 
@@ -48,7 +49,7 @@ class TestBrokerServer < Minitest::Test
 
   def json_post(path, method, params = {})
     body = JSON.generate({ "jsonrpc" => "2.0", "id" => 1, "method" => method, "params" => params })
-    post path, body, "CONTENT_TYPE" => "application/json"
+    post path, body, "CONTENT_TYPE" => "application/json", "HTTP_A2A_VERSION" => "1.0"
     JSON.parse(last_response.body)
   end
 
@@ -103,18 +104,18 @@ class TestBrokerServer < Minitest::Test
 
   def test_broker_returns_matched_agents_as_artifact
     msg  = M::Message.user("I need a weather forecast").to_h
-    resp = json_post("/", "tasks/send", { "message" => msg })
+    resp = json_post("/", "SendMessage", { "message" => msg })
     assert_nil resp["error"], resp.inspect
-    assert_equal "completed", resp.dig("result", "status", "state")
-    artifacts = resp.dig("result", "artifacts")
+    assert_equal "TASK_STATE_COMPLETED", resp.dig("result", "task", "status", "state")
+    artifacts = resp.dig("result", "task", "artifacts")
     refute_empty artifacts
   end
 
 
   def test_broker_ranks_weather_agent_first_for_weather_query
     msg  = M::Message.user("I need a weather forecast").to_h
-    resp = json_post("/", "tasks/send", { "message" => msg })
-    matches = resp.dig("result", "artifacts", 0, "parts", 0, "data")
+    resp = json_post("/", "SendMessage", { "message" => msg })
+    matches = resp.dig("result", "task", "artifacts", 0, "parts", 0, "data")
     assert_kind_of Array, matches
     assert_equal "WeatherAgent", matches.first["name"]
   end
@@ -122,8 +123,8 @@ class TestBrokerServer < Minitest::Test
 
   def test_broker_ranks_billing_agent_first_for_billing_query
     msg  = M::Message.user("I need an invoice").to_h
-    resp = json_post("/", "tasks/send", { "message" => msg })
-    matches = resp.dig("result", "artifacts", 0, "parts", 0, "data")
+    resp = json_post("/", "SendMessage", { "message" => msg })
+    matches = resp.dig("result", "task", "artifacts", 0, "parts", 0, "data")
     assert_kind_of Array, matches
     assert_equal "BillingAgent", matches.first["name"]
   end
@@ -131,16 +132,16 @@ class TestBrokerServer < Minitest::Test
 
   def test_broker_returns_all_agents_for_empty_message
     msg  = M::Message.user("").to_h
-    resp = json_post("/", "tasks/send", { "message" => msg })
-    matches = resp.dig("result", "artifacts", 0, "parts", 0, "data")
+    resp = json_post("/", "SendMessage", { "message" => msg })
+    matches = resp.dig("result", "task", "artifacts", 0, "parts", 0, "data")
     assert_equal 2, matches.length
   end
 
 
   def test_broker_returns_empty_array_for_unrecognised_query
     msg  = M::Message.user("xyzzy plugh").to_h
-    resp = json_post("/", "tasks/send", { "message" => msg })
-    matches = resp.dig("result", "artifacts", 0, "parts", 0, "data")
+    resp = json_post("/", "SendMessage", { "message" => msg })
+    matches = resp.dig("result", "task", "artifacts", 0, "parts", 0, "data")
     assert_kind_of Array, matches
     assert_empty matches
   end
@@ -149,18 +150,18 @@ class TestBrokerServer < Minitest::Test
 
   def test_sub_agent_executes_tasks_independently
     msg  = M::Message.user("hello").to_h
-    resp = json_post("/agents/weather", "tasks/send", { "message" => msg })
+    resp = json_post("/agents/weather", "SendMessage", { "message" => msg })
     assert_nil resp["error"]
-    assert_equal "completed", resp.dig("result", "status", "state")
+    assert_equal "TASK_STATE_COMPLETED", resp.dig("result", "task", "status", "state")
   end
 
 
   def test_sub_agent_tasks_are_isolated
     msg     = M::Message.user("hello").to_h
-    resp    = json_post("/agents/weather", "tasks/send", { "message" => msg })
-    task_id = resp.dig("result", "id")
+    resp    = json_post("/agents/weather", "SendMessage", { "message" => msg })
+    task_id = resp.dig("result", "task", "id")
 
-    not_found = json_post("/agents/billing", "tasks/get", { "id" => task_id })
+    not_found = json_post("/agents/billing", "GetTask", { "id" => task_id })
     refute_nil not_found["error"]
     assert_equal A2A::JsonRpc::ErrorCode::TASK_NOT_FOUND, not_found["error"]["code"]
   end
@@ -197,9 +198,9 @@ class TestBrokerServer < Minitest::Test
     )
     rack    = broker.send(:rack_app)
     session = Rack::MockRequest.new(rack)
-    body    = JSON.generate({ "jsonrpc" => "2.0", "id" => 1, "method" => "tasks/send",
+    body    = JSON.generate({ "jsonrpc" => "2.0", "id" => 1, "method" => "SendMessage",
                               "params" => { "message" => M::Message.user("hi").to_h } })
-    session.post("/", input: body, "CONTENT_TYPE" => "application/json")
+    session.post("/", input: body, "CONTENT_TYPE" => "application/json", "HTTP_A2A_VERSION" => "1.0")
     assert invoked, "Custom broker executor was not called"
   end
 

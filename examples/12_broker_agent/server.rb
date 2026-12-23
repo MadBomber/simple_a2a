@@ -163,12 +163,10 @@ def agent_card(name:, description:, skills:, path:)
     description:  description,
     capabilities: A2A::Models::AgentCapabilities.new,
     skills:       skills.map { |s|
-      A2A::Models::AgentSkill.new(name: s[:name], description: s[:desc])
+      A2A::Models::AgentSkill.new(name: s[:name], description: s[:desc], tags: [s[:name]])
     },
-    interfaces: [
-      A2A::Models::AgentInterface.new(
-        type: "json-rpc", url: "#{BASE_URL}#{path}", version: "1.0"
-      )
+    supported_interfaces: [
+      A2A::Models::AgentInterface.new(url: "#{BASE_URL}#{path}")
     ]
   )
 end

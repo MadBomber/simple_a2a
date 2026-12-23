@@ -1,74 +1,84 @@
 # Push Notifications
 
-Push notifications let an A2A server deliver task events to a client-registered webhook, rather than requiring the client to maintain an open SSE connection.
-
-## Overview
-
-1. Client registers a webhook URL via `tasks/pushNotification/set`
-2. Server delivers `TaskStatusUpdateEvent` and `TaskArtifactUpdateEvent` to the URL
-3. Requests are signed with RS256 JWT (optional but recommended)
+With push notifications the server calls a webhook of the client's as a task progresses, so the client need not hold a connection open.
 
 ## Server setup
 
-Create a `PushSender` with an RS256 private key:
+Declare the capability and pass a `PushSender`:
 
 ```ruby
-require "openssl"
+card = A2A::Models::AgentCard.new(
+  # …
+  capabilities: A2A::Models::AgentCapabilities.new(push_notifications: true)
+)
 
-private_key = OpenSSL::PKey::RSA.generate(2048)
+A2A.server(
+  agent_card:  card,
+  executor:    MyExecutor.new,
+  push_sender: A2A::Server::PushSender.new
+).run
+```
 
-push_sender = A2A::Server::PushSender.new(
-  private_key: private_key,
+That is all. Every event the executor emits with `ctx.emit_status` or `ctx.emit_artifact` goes to the task's webhooks as well as to its streams, in order. Results the executor did not emit are delivered when it finishes. Delivery happens in the background and never delays the task.
+
+A failed delivery is logged through `A2A.logger` and not retried.
+
+## Registering a webhook
+
+With the message, so that no event is missed:
+
+```ruby
+config = A2A::Models::TaskPushNotificationConfig.new(
+  url:            "https://example.com/hook",
+  token:          "to-recognize-the-call",
+  authentication: A2A::Models::AuthenticationInfo.new(scheme: "Bearer", credentials: "secret")
+)
+
+client.send_message(
+  message:       A2A::Models::Message.user("go"),
+  configuration: A2A::Models::SendMessageConfiguration.new(
+    return_immediately: true, task_push_notification_config: config
+  )
+)
+```
+
+Or for a task that exists. A task can have several webhooks:
+
+```ruby
+stored = client.create_push_config(task.id, config)   # the server assigns an id
+client.get_push_config(task.id, stored.id)
+client.list_push_configs(task.id)
+client.delete_push_config(task.id, stored.id)
+```
+
+## Receiving
+
+The body is the same envelope a stream carries:
+
+```ruby
+event = A2A::Models::StreamResponse.from_hash(JSON.parse(body)).payload
+# => Task, TaskStatusUpdateEvent, TaskArtifactUpdateEvent or Message
+```
+
+| Header | Value |
+|---|---|
+| `Content-Type` | `application/a2a+json` |
+| `X-A2A-Notification-Token` | the config's `token`, if it has one |
+| `Authorization` | `<scheme> <credentials>` from the config's `authentication` |
+
+A webhook registered by a 0.3 client receives what 0.3 defines: the whole task, as `application/json`.
+
+## Signed notifications
+
+Given a private key, `PushSender` signs a JWT (RS256) for configs whose scheme is `Bearer` and that have no credentials:
+
+```ruby
+A2A::Server::PushSender.new(
+  private_key: OpenSSL::PKey::RSA.new(File.read("key.pem")),
   key_id:      "my-key-2026",
   issuer:      "my-agent"
 )
-
-server = A2A::Server::Base.new(
-  agent_card:  card,
-  executor:    MyExecutor.new,
-  push_sender: push_sender
-)
 ```
-
-Advertise push notification support in your AgentCard:
-
-```ruby
-capabilities = A2A::Models::AgentCapabilities.new(
-  push_notifications: true
-)
-```
-
-## Delivering events from your executor
-
-Call `push_sender.deliver` with the stored `PushNotificationConfig` and an event:
-
-```ruby
-class MyExecutor < A2A::Server::AgentExecutor
-  def initialize(push_sender:)
-    @push_sender = push_sender
-  end
-
-  def call(ctx)
-    ctx.task.complete!(artifacts: [ … ])
-    event = A2A::Models::TaskStatusUpdateEvent.new(
-      task_id:    ctx.task.id,
-      context_id: ctx.task.context_id,
-      status:     ctx.task.status,
-      final:      true
-    )
-    config = # retrieve PushNotificationConfig registered by the client
-    @push_sender.deliver(config, event)
-  end
-end
-```
-
-`deliver` returns `true` on HTTP 2xx, `false` on failure. Failures are logged via `A2A.logger` but not raised.
-
-## Authentication schemes
-
-### Bearer (RS256 JWT)
-
-A JWT is generated and sent as `Authorization: Bearer <token>`. The token payload includes:
 
 ```json
 {
@@ -79,29 +89,12 @@ A JWT is generated and sent as `Authorization: Bearer <token>`. The token payloa
 }
 ```
 
-```ruby
-auth = A2A::Models::AuthenticationInfo.new(
-  scheme: "bearer",
-  value:  ""   # not used for JWT; PushSender generates the token from the private key
-)
-```
+Without a key such a notification is not sent, and the failure is logged.
 
-### Static token
+## Private addresses
+
+Webhook URLs come from clients, so `PushSender` refuses those that resolve to a loopback, private or link-local address. Allow them only where every client is trusted, such as in development:
 
 ```ruby
-auth = A2A::Models::AuthenticationInfo.new(
-  scheme:      "token",
-  value:       "secret-webhook-token",
-  header_name: "X-Webhook-Token"   # optional, defaults to "Authorization"
-)
-```
-
-Sent as `X-Webhook-Token: Token secret-webhook-token`.
-
-## PushSender without a private key
-
-If no `private_key` is provided, the JWT token is the literal string `"no-key"`. This is useful for local development without RSA setup:
-
-```ruby
-push_sender = A2A::Server::PushSender.new  # no args
+A2A::Server::PushSender.new(allow_private_networks: true)
 ```

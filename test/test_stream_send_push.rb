@@ -6,7 +6,7 @@ class TestStreamResponse < Minitest::Test
   def test_from_hash_with_task
     task = A2A::Models::Task.new(
       id: "t-1",
-      status: A2A::Models::TaskStatus.new(state: "submitted", timestamp: "2026-01-01T00:00:00Z")
+      status: A2A::Models::TaskStatus.new(state: "TASK_STATE_SUBMITTED", timestamp: "2026-01-01T00:00:00Z")
     )
     h = { "task" => task.to_h }
     sr = A2A::Models::StreamResponse.from_hash(h)
@@ -29,10 +29,10 @@ class TestStreamResponse < Minitest::Test
 
 
   def test_from_hash_with_status_update
-    h = { "statusUpdate" => { "state" => "working" } }
+    h = { "statusUpdate" => { "status" => { "state" => "TASK_STATE_WORKING" } } }
     sr = A2A::Models::StreamResponse.from_hash(h)
     assert sr.status_update?
-    assert_equal({ "state" => "working" }, sr.status_update)
+    assert_equal "TASK_STATE_WORKING", sr.status_update.status.state
   end
 
 
@@ -92,56 +92,56 @@ end
 
 
 class TestPushNotification < Minitest::Test
-  def test_authentication_info_valid
-    auth = A2A::Models::AuthenticationInfo.new(scheme: "bearer", value: "token123")
+  def test_authentication_valid
+    auth = A2A::Models::AuthenticationInfo.new(scheme: "bearer", credentials: "token123")
     assert auth.valid?
     assert_equal "bearer", auth.scheme
-    assert_equal "token123", auth.value
+    assert_equal "token123", auth.credentials
   end
 
 
-  def test_authentication_info_requires_scheme_and_value
-    auth = A2A::Models::AuthenticationInfo.new(scheme: "bearer", value: nil)
+  def test_authentication_requires_scheme
+    auth = A2A::Models::AuthenticationInfo.new(scheme: nil)
     refute auth.valid?
   end
 
 
   def test_push_notification_config_valid
-    cfg = A2A::Models::PushNotificationConfig.new(webhook_url: "https://example.com/hook")
+    cfg = A2A::Models::TaskPushNotificationConfig.new(url: "https://example.com/hook")
     assert cfg.valid?
   end
 
 
   def test_push_notification_config_invalid_without_url
-    cfg = A2A::Models::PushNotificationConfig.new(webhook_url: nil)
+    cfg = A2A::Models::TaskPushNotificationConfig.new(url: nil)
     refute cfg.valid?
   end
 
 
   def test_push_notification_config_invalid_with_empty_url
-    cfg = A2A::Models::PushNotificationConfig.new(webhook_url: "")
+    cfg = A2A::Models::TaskPushNotificationConfig.new(url: "")
     refute cfg.valid?
   end
 
 
   def test_push_notification_config_with_auth
-    auth = A2A::Models::AuthenticationInfo.new(scheme: "bearer", value: "tok")
-    cfg = A2A::Models::PushNotificationConfig.new(
-      webhook_url: "https://example.com/hook",
-      authentication_info: auth
+    auth = A2A::Models::AuthenticationInfo.new(scheme: "bearer", credentials: "tok")
+    cfg = A2A::Models::TaskPushNotificationConfig.new(
+      url: "https://example.com/hook",
+      authentication: auth
     )
-    assert_equal "bearer", cfg.authentication_info.scheme
+    assert_equal "bearer", cfg.authentication.scheme
   end
 
 
-  def test_from_hash_coerces_authentication_info
+  def test_from_hash_coerces_authentication
     h = {
-      "webhookUrl" => "https://example.com/hook",
-      "authenticationInfo" => { "scheme" => "bearer", "value" => "tok" }
+      "url" => "https://example.com/hook",
+      "authentication" => { "scheme" => "bearer", "credentials" => "tok" }
     }
-    cfg = A2A::Models::PushNotificationConfig.from_hash(h)
+    cfg = A2A::Models::TaskPushNotificationConfig.from_hash(h)
     assert cfg.valid?
-    assert_instance_of A2A::Models::AuthenticationInfo, cfg.authentication_info
-    assert_equal "bearer", cfg.authentication_info.scheme
+    assert_instance_of A2A::Models::AuthenticationInfo, cfg.authentication
+    assert_equal "bearer", cfg.authentication.scheme
   end
 end

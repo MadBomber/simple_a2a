@@ -77,15 +77,12 @@ card = A2A::Models::AgentCard.new(
   skills: [
     A2A::Models::AgentSkill.new(
       name:        "report",
-      description: "Generates a multi-part report artifact for any topic"
+      description: "Generates a multi-part report artifact for any topic",
+      tags:        ["report"]
     )
   ],
-  interfaces: [
-    A2A::Models::AgentInterface.new(
-      type:    "json-rpc",
-      url:     "http://localhost:9292",
-      version: "1.0"
-    )
+  supported_interfaces: [
+    A2A::Models::AgentInterface.new(url: "http://localhost:9292")
   ]
 )
 

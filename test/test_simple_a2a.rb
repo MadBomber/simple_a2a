@@ -11,7 +11,8 @@ class TestA2A < Minitest::Test
       version: "1.0",
       capabilities: M::AgentCapabilities.new,
       skills: [M::AgentSkill.new(name: "test")],
-      interfaces: [M::AgentInterface.new(type: "json-rpc", url: "http://localhost", version: "1.0")]
+      supported_interfaces: [M::AgentInterface.new(protocol_binding: "JSONRPC", url: "http://localhost",
+                                                   protocol_version: "1.0")]
     )
   end
 

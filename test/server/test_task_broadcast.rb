@@ -12,7 +12,7 @@ class TestTaskBroadcast < Minitest::Test
     A2A::Models::TaskStatusUpdateEvent.new(
       task_id: task_id,
       context_id: "c-1",
-      status: A2A::Models::TaskStatus.new(state: "working", timestamp: "2026-01-01T00:00:00Z")
+      status: A2A::Models::TaskStatus.new(state: "TASK_STATE_WORKING", timestamp: "2026-01-01T00:00:00Z")
     )
   end
 

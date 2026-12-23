@@ -89,7 +89,7 @@ module StreamingExecutor
     end
 
     ctx.task.complete!
-    ctx.emit_status(final: true)
+    ctx.emit_status
   end
 end
 
@@ -138,15 +138,12 @@ def research_card(name:, model:, path:)
     skills: [
       A2A::Models::AgentSkill.new(
         name:        "research",
-        description: "Deep research on any topic"
+        description: "Deep research on any topic",
+        tags:        ["research"]
       )
     ],
-    interfaces: [
-      A2A::Models::AgentInterface.new(
-        type:    "json-rpc",
-        url:     "http://localhost:9292#{path}",
-        version: "1.0"
-      )
+    supported_interfaces: [
+      A2A::Models::AgentInterface.new(url: "http://localhost:9292#{path}")
     ]
   )
 end
@@ -171,15 +168,12 @@ evaluator_card = A2A::Models::AgentCard.new(
   skills: [
     A2A::Models::AgentSkill.new(
       name:        "evaluate",
-      description: "Compare two research responses and determine which is more extensive"
+      description: "Compare two research responses and determine which is more extensive",
+      tags:        ["evaluate"]
     )
   ],
-  interfaces: [
-    A2A::Models::AgentInterface.new(
-      type:    "json-rpc",
-      url:     "http://localhost:9292/evaluator",
-      version: "1.0"
-    )
+  supported_interfaces: [
+    A2A::Models::AgentInterface.new(url: "http://localhost:9292/evaluator")
   ]
 )
 

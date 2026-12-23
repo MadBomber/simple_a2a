@@ -10,7 +10,7 @@ module A2A
 
       def cancel(context)
         context.task.cancel!
-        context.emit_status(final: true)
+        context.emit_status
       end
     end
   end

@@ -5,177 +5,165 @@ require "protocol/http/body/writable"
 
 module A2A
   module Server
+    # JSON-RPC binding of the A2A protocol. Requests are handled as A2A 1.0;
+    # those of 0.3 clients are translated on the way in and out.
     class App < Roda
-      SUPPORTED_VERSIONS = %w[1.0 0.3].freeze
-      SSE_METHODS        = %w[tasks/sendSubscribe tasks/resubscribe].freeze
-      DISPATCH_TABLE     = {
-        "tasks/send" => :handle_send,
-        "tasks/get" => :handle_get,
-        "tasks/list" => :handle_list,
-        "tasks/cancel" => :handle_cancel,
-        "tasks/pushNotification/set" => :handle_push_set,
-        "tasks/pushNotification/get" => :handle_push_get,
-        "tasks/pushNotification/delete" => :handle_push_delete,
-        "tasks/pushNotification/list" => :handle_push_list
+      DISPATCH_TABLE = {
+        "SendMessage" => :handle_send,
+        "GetTask" => :handle_get,
+        "ListTasks" => :handle_list,
+        "CancelTask" => :handle_cancel,
+        "CreateTaskPushNotificationConfig" => :handle_push_create,
+        "GetTaskPushNotificationConfig" => :handle_push_get,
+        "ListTaskPushNotificationConfigs" => :handle_push_list,
+        "DeleteTaskPushNotificationConfig" => :handle_push_delete,
+        "GetExtendedAgentCard" => :handle_extended_card
       }.freeze
 
-      plugin :json
-      plugin :json_parser
+      SSE_DISPATCH_TABLE = {
+        "SendStreamingMessage" => :handle_send_stream,
+        "SubscribeToTask" => :handle_subscribe
+      }.freeze
+
+      JSON_HEADERS = { "Content-Type" => "application/json" }.freeze
+      SSE_HEADERS  = {
+        "Content-Type" => "text/event-stream",
+        "Cache-Control" => "no-cache",
+        "X-Accel-Buffering" => "no"
+      }.freeze
+
       plugin :halt
       plugin :all_verbs
 
+      include CardHandlers
+      include TaskHandlers
       include SseHandlers
       include PushHandlers
 
-      def self.configure(agent_card:, storage:, executor:, broadcast_registry:, push_sender: nil,
-                         push_config_store: nil)
-        @agent_card         = agent_card
-        @storage            = storage
-        @executor           = executor
-        @broadcast_registry = broadcast_registry
-        @push_sender        = push_sender
-        @push_config_store  = push_config_store || PushConfigStore.new
-      end
-
       class << self
-        attr_reader :agent_card, :storage, :executor, :broadcast_registry, :push_sender, :push_config_store
+        attr_reader :agent_card, :extended_agent_card, :storage, :executor, :broadcast_registry,
+                    :push_sender, :push_config_store, :runner
+
+        # A Rack app for one agent. Each has its own subclass, because the
+        # configuration lives on the class.
+        def build(**)
+          klass = Class.new(self)
+          klass.configure(**)
+          klass.freeze.app
+        end
+
+
+        # @param extended_agent_card [Models::AgentCard, #call, nil] a callable
+        #   is given the Rack env and returns the card for that client
+        def configure(agent_card:, executor:, storage: nil, broadcast_registry: nil, push_sender: nil,
+                      push_config_store: nil, extended_agent_card: nil)
+          @agent_card          = agent_card
+          @extended_agent_card = extended_agent_card
+          @storage             = storage || Storage::Memory.new
+          @executor            = executor
+          @broadcast_registry  = broadcast_registry || BroadcastRegistry.new
+          @push_sender         = push_sender
+          @push_config_store   = push_config_store || PushConfigStore.new
+          @runner              = TaskRunner.new(storage: @storage, executor: @executor,
+                                                registry: @broadcast_registry, notifier: build_notifier)
+        end
+
+        private
+
+        def build_notifier
+          @push_sender && PushNotifier.new(sender: @push_sender, store: @push_config_store)
+        end
       end
 
       route do |r|
-        a2a_version = request.env["HTTP_A2A_VERSION"]
-        if a2a_version && !SUPPORTED_VERSIONS.include?(a2a_version)
-          err = JsonRpc::Response.error(
-            id: nil,
-            code: JsonRpc::ErrorCode::VERSION_NOT_SUPPORTED,
-            message: "Unsupported A2A version: #{a2a_version}"
-          )
-          r.halt([200, { "Content-Type" => "application/json" }, [err]])
-        end
-
-        r.get "agentCard" do
-          self.class.agent_card.to_h
-        end
-
-        r.on ".well-known" do
-          r.get "agent-card.json" do
-            self.class.agent_card.to_h
-          end
-        end
+        r.get("agentCard") { card_response(r) } # path used before 0.4
+        r.on(".well-known") { r.get("agent-card.json") { card_response(r) } }
 
         r.post do
-          body    = request.body.read
-          rpc_req = parse_request(r, body)
+          body = handle_rpc(r.body.read)
+          r.halt([200, SSE_HEADERS.dup, body]) unless body.is_a?(String)
 
-          handle_sse_request(r, rpc_req) if SSE_METHODS.include?(rpc_req.method)
-
-          result = dispatch(rpc_req)
           response["Content-Type"] = "application/json"
-          result
+          body
         end
       end
 
       private
 
-      def parse_request(rda, body)
-        JsonRpc::Request.parse(body)
-      rescue JsonRpc::ParseError => e
-        err = JsonRpc::Response.error(id: nil, code: JsonRpc::ErrorCode::PARSE_ERROR, message: e.message)
-        rda.halt([200, { "Content-Type" => "application/json" }, [err]])
-      rescue JsonRpc::InvalidRequestError => e
-        err = JsonRpc::Response.error(id: nil, code: JsonRpc::ErrorCode::INVALID_REQUEST, message: e.message)
-        rda.halt([200, { "Content-Type" => "application/json" }, [err]])
+      # The version negotiated for this request, one of Protocol::SUPPORTED.
+      attr_reader :protocol_version
+
+      def card_response(request)
+        negotiate_version
+        serve_agent_card(request)
+      rescue VersionNotSupportedError => e
+        request.halt([400, JSON_HEADERS.dup, [JsonRpc::Response.from_error(id: nil, error: e)]])
       end
 
 
-      def handle_sse_request(rda, rpc_req)
-        sse_body = if rpc_req.method == "tasks/sendSubscribe"
-                     handle_send_subscribe(rpc_req)
-                   else
-                     handle_resubscribe(rpc_req)
-                   end
-        rda.halt([200, {
-                   "Content-Type" => "text/event-stream",
-                   "Cache-Control" => "no-cache",
-                   "X-Accel-Buffering" => "no"
-                 }, sse_body])
-      rescue A2A::Error, JsonRpc::InvalidParamsError => e
-        err = JsonRpc::Response.from_error(id: rpc_req.id, error: e)
-        rda.halt([200, { "Content-Type" => "application/json" }, [err]])
+      def negotiate_version
+        requested = request.env["HTTP_A2A_VERSION"] || request.GET["A2A-Version"]
+        @protocol_version = Protocol.negotiate(requested)
+      end
+
+
+      # @return [String, ::Protocol::HTTP::Body::Writable] a JSON-RPC response,
+      #   or the body of an event stream
+      def handle_rpc(body)
+        rpc_req = JsonRpc::Request.parse(body)
+        negotiate_version
+        dispatch(rpc_req)
+      rescue StandardError => e
+        JsonRpc::Response.from_error(id: rpc_req&.id, error: e)
       end
 
 
       def dispatch(rpc_req)
-        handler = DISPATCH_TABLE[rpc_req.method]
-        return send(handler, rpc_req) if handler
+        method = canonical_method(rpc_req.method)
+        stream = SSE_DISPATCH_TABLE[method]
+        return method_not_found(rpc_req) unless stream || DISPATCH_TABLE.key?(method)
 
+        check_extensions!
+        params = canonical_params(method, rpc_req.params)
+        return send(stream, rpc_req, params) if stream
+
+        result = send(DISPATCH_TABLE[method], params)
+        result = Compat::V03::Downgrade.result(method, result) if protocol_version == Protocol::V0_3
+        JsonRpc::Response.success(id: rpc_req.id, result: result)
+      end
+
+
+      def canonical_method(name)
+        protocol_version == Protocol::V0_3 ? Compat::V03::METHODS[name] : name
+      end
+
+
+      def canonical_params(method, params)
+        params ||= {}
+        raise JsonRpc::InvalidParamsError, "params must be an object" unless params.is_a?(Hash)
+
+        protocol_version == Protocol::V0_3 ? Compat::V03::Upgrade.params(method, params) : params
+      rescue NoMethodError, TypeError
+        raise JsonRpc::InvalidParamsError, "params do not match the A2A #{Protocol::V0_3} schema"
+      end
+
+
+      def method_not_found(rpc_req)
         JsonRpc::Response.error(
           id: rpc_req.id,
           code: JsonRpc::ErrorCode::METHOD_NOT_FOUND,
-          message: "Method not found: #{rpc_req.method}"
-        )
-      rescue StandardError => e
-        JsonRpc::Response.from_error(id: rpc_req.id, error: e)
-      end
-
-
-      def resolve_task_id!(params)
-        params ||= {}
-        id = params["id"] || params["taskId"]
-        raise JsonRpc::InvalidParamsError, "id is required" unless id
-
-        id
-      end
-
-
-      def build_context(task:, message:, broadcast:)
-        Server::Context.new(
-          task: task, message: message, storage: self.class.storage, event_router: broadcast
+          message: "Method not found: #{rpc_req.method} (A2A version #{protocol_version}; " \
+                   "set the A2A-Version header to use another)"
         )
       end
 
 
-      def handle_send(rpc_req)
-        params   = rpc_req.params || {}
-        msg_hash = params["message"]
-        raise JsonRpc::InvalidParamsError, "message is required" unless msg_hash.is_a?(Hash)
+      def check_extensions!
+        required = self.class.agent_card&.capabilities&.required_extension_uris || []
+        missing  = required - request.env["HTTP_A2A_EXTENSIONS"].to_s.split(",").map(&:strip)
+        return if missing.empty?
 
-        message = Models::Message.from_hash(msg_hash)
-        task    = Models::Task.new(
-          status: Models::TaskStatus.new(state: Models::Types::TaskState::SUBMITTED)
-        )
-        self.class.storage.save(task)
-
-        ctx = build_context(task: task, message: message, broadcast: TaskBroadcast.new)
-        self.class.executor.call(ctx)
-        self.class.storage.save(task)
-
-        JsonRpc::Response.success(id: rpc_req.id, result: task.to_h)
-      end
-
-
-      def handle_get(rpc_req)
-        task_id = resolve_task_id!(rpc_req.params)
-        task    = self.class.storage.find!(task_id)
-        JsonRpc::Response.success(id: rpc_req.id, result: task.to_h)
-      end
-
-
-      def handle_list(rpc_req)
-        tasks = self.class.storage.list
-        JsonRpc::Response.success(id: rpc_req.id, result: tasks.map(&:to_h))
-      end
-
-
-      def handle_cancel(rpc_req)
-        task_id   = resolve_task_id!(rpc_req.params)
-        task      = self.class.storage.find!(task_id)
-        raise TaskNotCancelableError, "Task #{task_id} is already terminal" if task.terminal?
-
-        broadcast = self.class.broadcast_registry.find(task_id) || TaskBroadcast.new
-        ctx       = build_context(task: task, message: nil, broadcast: broadcast)
-        self.class.executor.cancel(ctx)
-        self.class.storage.save(task)
-        JsonRpc::Response.success(id: rpc_req.id, result: task.to_h)
+        raise ExtensionSupportRequiredError, "This agent requires support for: #{missing.join(", ")}"
       end
     end
   end

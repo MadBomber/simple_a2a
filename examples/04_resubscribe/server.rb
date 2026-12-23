@@ -3,7 +3,7 @@
 
 # Usage: bundle exec ruby examples/04_resubscribe/server.rb
 #
-# Demonstrates tasks/resubscribe — multiple concurrent SSE subscribers
+# Demonstrates SubscribeToTask — multiple concurrent SSE subscribers
 # watching the same running task.
 
 require_relative "../common_config"
@@ -39,7 +39,7 @@ class AnalysisExecutor < A2A::Server::AgentExecutor
     end
 
     ctx.task.complete!
-    ctx.emit_status(final: true)
+    ctx.emit_status
   end
 end
 
@@ -49,20 +49,17 @@ end
 card = A2A::Models::AgentCard.new(
   name:         "AnalysisAgent",
   version:      "1.0",
-  description:  "Multi-step analysis pipeline — demonstrates tasks/resubscribe",
+  description:  "Multi-step analysis pipeline — demonstrates SubscribeToTask",
   capabilities: A2A::Models::AgentCapabilities.new(streaming: true),
   skills: [
     A2A::Models::AgentSkill.new(
       name:        "analyze",
-      description: "Runs a five-step analysis and streams each step as it completes"
+      description: "Runs a five-step analysis and streams each step as it completes",
+      tags:        ["analyze"]
     )
   ],
-  interfaces: [
-    A2A::Models::AgentInterface.new(
-      type:    "json-rpc",
-      url:     "http://localhost:9292",
-      version: "1.0"
-    )
+  supported_interfaces: [
+    A2A::Models::AgentInterface.new(url: "http://localhost:9292")
   ]
 )
 

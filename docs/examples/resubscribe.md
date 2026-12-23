@@ -6,17 +6,17 @@
 bundle exec ruby examples/run 04_resubscribe
 ```
 
-**What it shows:** two independent SSE subscribers watching the same running task — one started with `tasks/sendSubscribe`, the other attached mid-stream with `tasks/resubscribe`.
+**What it shows:** two independent SSE subscribers watching the same running task — one started with `SendStreamingMessage`, the other attached mid-stream with `SubscribeToTask`.
 
 ---
 
 ## The scenario
 
-A five-step analysis pipeline runs for ~6 seconds. Subscriber 1 starts the task and begins receiving events immediately. As soon as it has the task ID, Subscriber 2 calls `tasks/resubscribe`. Subscriber 2's **first event is the current Task snapshot** — the live state of the task at the moment it joined — and it then receives all remaining events just like Subscriber 1.
+A five-step analysis pipeline runs for ~6 seconds. Subscriber 1 starts the task and begins receiving events immediately. As soon as it has the task ID, Subscriber 2 calls `SubscribeToTask`. Subscriber 2's **first event is the current Task snapshot** — the live state of the task at the moment it joined — and it then receives all remaining events just like Subscriber 1.
 
 This demonstrates three protocol guarantees from the A2A specification:
 
-1. **Snapshot on join** — `tasks/resubscribe` always delivers the current Task object as its first SSE event, so late-joining clients never miss the task's current state.
+1. **Snapshot on join** — `SubscribeToTask` always delivers the current Task object as its first SSE event, so late-joining clients never miss the task's current state.
 2. **Independent fan-out** — each subscriber has its own event queue; one slow or disconnecting subscriber does not affect the other.
 3. **Single completion** — the task completes once; both streams close cleanly when the executor emits its final status event.
 
@@ -27,24 +27,24 @@ This demonstrates three protocol guarantees from the A2A specification:
 ```
 === Agent Card ===
   Name:        AnalysisAgent
-  Description: Multi-step analysis pipeline — demonstrates tasks/resubscribe
+  Description: Multi-step analysis pipeline — demonstrates SubscribeToTask
   Streaming:   true
 
-[subscriber-1] tasks/sendSubscribe (new task)       [subscriber-2] tasks/resubscribe (join mid-stream)
+[subscriber-1] SendStreamingMessage (new task)       [subscriber-2] SubscribeToTask (join mid-stream)
 ────────────────────────────────────────────────────────────────────────────────────
-[subscriber-1] status: working
+[subscriber-1] status: TASK_STATE_WORKING
 [subscriber-2] (resubscribing to task c29189f8…)
-[subscriber-2] (snapshot) state=working, steps so far: 0
+[subscriber-2] (snapshot) state=TASK_STATE_WORKING
 [subscriber-1] Step 1/5: Collecting data from sources
 [subscriber-2] Step 1/5: Collecting data from sources
 [subscriber-1] Step 2/5: Filtering and normalising records
 [subscriber-2] Step 2/5: Filtering and normalising records
 ...
-[subscriber-1] status (final): completed
-[subscriber-2] status (final): completed
+[subscriber-1] status (final): TASK_STATE_COMPLETED
+[subscriber-2] status (final): TASK_STATE_COMPLETED
 
 === Summary ===
-  Subscriber 1 — events received : 7
+  Subscriber 1 — events received : 8
   Subscriber 1 — artifact steps  : 5
 
   Subscriber 2 — events received : 7
@@ -87,7 +87,7 @@ class AnalysisExecutor < A2A::Server::AgentExecutor
     end
 
     ctx.task.complete!
-    ctx.emit_status(final: true)
+    ctx.emit_status
   end
 end
 ```
@@ -113,8 +113,8 @@ Async do |reactor|
 
   A2A.sse_client(url: URL).resubscribe(task_id: captured_task_id) do |event|
     case event
-    when Hash                                    # Task snapshot — first event only
-      puts "(snapshot) state=#{event.dig('status', 'state')}"
+    when A2A::Models::Task                       # snapshot — first event only
+      puts "(snapshot) state=#{event.state}"
     when A2A::Models::TaskStatusUpdateEvent, A2A::Models::TaskArtifactUpdateEvent
       # … print event …
     end
@@ -126,4 +126,4 @@ end
 
 ### Under the hood — `TaskBroadcast`
 
-When `handle_send_subscribe` creates the task, it also creates a `TaskBroadcast` and registers it in the `BroadcastRegistry` under the task ID. Each SSE subscriber — whether the original or a resubscriber — gets its own `RactorQueue` from `broadcast.subscribe`. The executor calls `ctx.emit_status` and `ctx.emit_artifact`, which call `broadcast.publish`, which calls `async_push` on every subscriber queue. A pump loop in each SSE handler calls `async_pop` and writes SSE frames to the HTTP body. When the executor finishes, `broadcast.close` pushes the `DONE` sentinel to all queues and the pump loops exit cleanly.
+While a task runs, a `TaskBroadcast` is registered for it in the `BroadcastRegistry`. Each SSE subscriber — whether the original or a resubscriber — gets its own `RactorQueue` from `broadcast.subscribe`. The executor calls `ctx.emit_status` and `ctx.emit_artifact`, which call `broadcast.publish`, which calls `async_push` on every subscriber queue. A pump loop in each SSE handler calls `async_pop` and writes SSE frames to the HTTP body. When the executor finishes, `broadcast.close` pushes the `DONE` sentinel to all queues and the pump loops exit cleanly.

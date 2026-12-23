@@ -7,29 +7,21 @@
 # payloads to a client-registered webhook URL as a task progresses, without
 # the client needing to hold an open SSE connection.
 #
-# The executor holds shared references to the push_sender and push_config_store
-# so it can deliver after each state change. The same push_config_store is
-# passed to Server::Base so the App's pushNotification/* RPC methods read and
-# write the same store.
+# The server does the delivering: every event the executor emits also goes to
+# the webhooks registered for the task. The executor needs no push code.
 
 require_relative "../common_config"
 
 # ---------------------------------------------------------------------------
-# Executor — 5-step pipeline; delivers a push notification after each step.
+# Executor — 5-step pipeline; emits a status event after each step.
 # ---------------------------------------------------------------------------
 class PushExecutor < A2A::Server::AgentExecutor
   STEPS    = 5
   STEP_SEC = 2.0
 
-  def initialize(push_sender:, push_config_store:)
-    @push_sender       = push_sender
-    @push_config_store = push_config_store
-  end
-
   def call(ctx)
     ctx.task.start!
     ctx.emit_status
-    push_status(ctx)
 
     STEPS.times do |i|
       sleep STEP_SEC
@@ -40,7 +32,6 @@ class PushExecutor < A2A::Server::AgentExecutor
         message: "Step #{i + 1}/#{STEPS} complete"
       )
       ctx.emit_status
-      push_status(ctx)
     end
 
     return if ctx.task.terminal?
@@ -51,36 +42,9 @@ class PushExecutor < A2A::Server::AgentExecutor
         parts: [A2A::Models::Part.text("All #{STEPS} steps finished for task #{ctx.task.id[0, 8]}")]
       )
     ])
-    ctx.emit_status(final: true)
-    push_status(ctx, final: true)
-  end
-
-  private
-
-  def push_status(ctx, final: false)
-    config = @push_config_store.get(ctx.task.id)
-    return unless config
-
-    event = A2A::Models::TaskStatusUpdateEvent.new(
-      task_id:    ctx.task.id,
-      context_id: ctx.task.context_id,
-      status:     ctx.task.status,
-      final:      final
-    )
-    @push_sender.deliver(config, event)
+    ctx.emit_status
   end
 end
-
-# ---------------------------------------------------------------------------
-# Shared push infrastructure — the executor and the App both reference these
-# so that RPC-registered configs are visible to the executor at delivery time.
-# ---------------------------------------------------------------------------
-push_config_store = A2A::Server::PushConfigStore.new
-push_sender       = A2A::Server::PushSender.new
-executor          = PushExecutor.new(
-  push_sender:       push_sender,
-  push_config_store: push_config_store
-)
 
 # ---------------------------------------------------------------------------
 # Agent card — push_notifications: true is required for the RPC methods
@@ -97,15 +61,12 @@ card = A2A::Models::AgentCard.new(
   skills: [
     A2A::Models::AgentSkill.new(
       name:        "push_demo",
-      description: "Runs a 5-step task and pushes a status update after each step"
+      description: "Runs a 5-step task and pushes a status update after each step",
+      tags:        ["push_demo"]
     )
   ],
-  interfaces: [
-    A2A::Models::AgentInterface.new(
-      type:    "json-rpc",
-      url:     "http://localhost:9292",
-      version: "1.0"
-    )
+  supported_interfaces: [
+    A2A::Models::AgentInterface.new(url: "http://localhost:9292")
   ]
 )
 
@@ -115,9 +76,10 @@ puts "  #{PushExecutor::STEPS} steps × #{PushExecutor::STEP_SEC}s = ~#{(PushExe
 puts "Press Ctrl-C to stop."
 puts
 
+# PushSender refuses webhooks on private addresses unless told otherwise. This
+# demo's webhook is on localhost; leave the option off in production.
 A2A.server(
-  agent_card:        card,
-  executor:          executor,
-  push_sender:       push_sender,
-  push_config_store: push_config_store
+  agent_card:  card,
+  executor:    PushExecutor.new,
+  push_sender: A2A::Server::PushSender.new(allow_private_networks: true)
 ).run

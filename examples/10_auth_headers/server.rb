@@ -5,7 +5,7 @@
 #
 # Demonstrates the headers: option on A2A.client by running a server that
 # enforces Bearer token authentication on all RPC calls (POST requests).
-# Agent card discovery (GET /agentCard) is intentionally left public.
+# Agent card discovery (GET /.well-known/agent-card.json) is intentionally left public.
 #
 # The middleware wraps the standard rack_app — no library changes required.
 # Any Rack middleware (OAuth, mTLS, API key, custom headers) can be layered
@@ -73,15 +73,12 @@ card = A2A::Models::AgentCard.new(
   skills: [
     A2A::Models::AgentSkill.new(
       name:        "secure_echo",
-      description: "Echoes input — only reachable with a valid Bearer token"
+      description: "Echoes input — only reachable with a valid Bearer token",
+      tags:        ["secure_echo"]
     )
   ],
-  interfaces: [
-    A2A::Models::AgentInterface.new(
-      type:    "json-rpc",
-      url:     "http://localhost:9292",
-      version: "1.0"
-    )
+  supported_interfaces: [
+    A2A::Models::AgentInterface.new(url: "http://localhost:9292")
   ]
 )
 
@@ -90,7 +87,7 @@ inner_app = A2A.server(agent_card: card, executor: SecureEchoExecutor.new).rack_
 auth_app  = BearerAuthMiddleware.new(inner_app, token: VALID_TOKEN)
 
 puts "Starting SecureAgent on http://localhost:9292"
-puts "  GET  /agentCard  — public (no auth required)"
+puts "  GET  /.well-known/agent-card.json  — public (no auth required)"
 puts "  POST /           — requires Authorization: Bearer #{VALID_TOKEN}"
 puts "Press Ctrl-C to stop."
 puts

@@ -1,127 +1,69 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "support/agent_helper"
 
 class TestClientSSE < Minitest::Test
+  include AgentHelper
+
   def setup
     @client = A2A::Client::SSE.new(url: "http://localhost:9292")
   end
 
 
-  def status_update_event_hash(state: "working", final: false)
-    {
-      "type" => "TaskStatusUpdateEvent",
-      "taskId" => "t-1",
-      "contextId" => "c-1",
-      "status" => { "state" => state, "timestamp" => "2026-01-01T00:00:00Z" },
-      "final" => final
-    }
+  def status_frame(state, newline: "\n")
+    event = { "taskId" => "t-1", "contextId" => "c-1", "status" => { "state" => state } }
+    "data: #{JSON.generate({ "result" => { "statusUpdate" => event } })}#{newline * 2}"
   end
 
 
-  def artifact_update_event_hash
-    {
-      "type" => "TaskArtifactUpdateEvent",
-      "taskId" => "t-1",
-      "contextId" => "c-1",
-      "artifact" => { "parts" => [{ "kind" => "text", "text" => "hello" }] },
-      "final" => false
-    }
+  def parse(text, chunk_size: 7)
+    response = Struct.new(:body).new(text.scan(/.{1,#{chunk_size}}/m))
+    [].tap { |events| @client.send(:parse_sse_stream, response) { |event| events << event } }
   end
 
 
-  # Fake response body that yields chunks via #each (matches async/http body interface)
-  def fake_response(sse_body, chunk_size: 16)
-    chunks = sse_body.chars.each_slice(chunk_size).map(&:join)
-    body   = Object.new
-    body.define_singleton_method(:each) { |&b| chunks.each(&b) }
-    resp   = Object.new
-    resp.define_singleton_method(:body) { body }
-    resp
-  end
-
-  # --- parse_sse_event ---
-
-  def test_parse_sse_event_status_update
-    data      = JSON.generate({ "result" => status_update_event_hash })
-    event_str = "data: #{data}"
-    event     = @client.send(:parse_sse_event, event_str)
-    assert_kind_of A2A::Models::TaskStatusUpdateEvent, event
-    assert_equal "t-1", event.task_id
+  def test_events_survive_chunking_and_line_endings
+    [["\n", 5], ["\r\n", 5], ["\r\n", 500]].each do |newline, chunk_size|
+      text   = [State::WORKING, State::COMPLETED].map { |state| status_frame(state, newline: newline) }.join
+      events = parse(text, chunk_size: chunk_size)
+      assert_equal([State::WORKING, State::COMPLETED], events.map { |event| event.status.state })
+    end
   end
 
 
-  def test_parse_sse_event_artifact_update
-    data      = JSON.generate({ "result" => artifact_update_event_hash })
-    event_str = "data: #{data}"
-    event     = @client.send(:parse_sse_event, event_str)
-    assert_kind_of A2A::Models::TaskArtifactUpdateEvent, event
-    assert_equal "t-1", event.task_id
+  def test_every_kind_of_event_is_unwrapped
+    { "task" => M::Task, "message" => M::Message, "statusUpdate" => M::TaskStatusUpdateEvent,
+      "artifactUpdate" => M::TaskArtifactUpdateEvent }.each do |member, klass|
+      assert_instance_of klass, parse("data: #{JSON.generate({ "result" => { member => {} } })}\n\n").first
+    end
   end
 
 
-  def test_parse_sse_event_returns_hash_for_unknown_type
-    data      = JSON.generate({ "result" => { "type" => "UnknownEvent", "foo" => "bar" } })
-    event_str = "data: #{data}"
-    event     = @client.send(:parse_sse_event, event_str)
-    assert_kind_of Hash, event
+  def test_comments_bad_json_and_unknown_members_are_skipped
+    text = ": keep-alive\n\ndata: bad-json\n\nevent: ping\n\n" \
+           "data: {\"result\":{\"new\":{}}}\n\n"
+    assert_empty parse(text)
+    assert_equal 1, parse(": note\n#{status_frame(State::WORKING)}").size
   end
 
 
-  def test_parse_sse_event_returns_nil_for_no_data
-    event = @client.send(:parse_sse_event, "event: ping\n")
-    assert_nil event
+  def test_error_event_raises
+    error = assert_raises(A2A::TaskNotFoundError) do
+      parse("data: {\"error\":{\"code\":-32001,\"message\":\"gone\"}}\n\n")
+    end
+    assert_equal "gone", error.message
   end
 
 
-  def test_parse_sse_event_returns_nil_for_invalid_json
-    event = @client.send(:parse_sse_event, "data: not-json")
-    assert_nil event
-  end
-
-
-  def test_parse_sse_event_ignores_comment_lines
-    data      = JSON.generate({ "result" => status_update_event_hash })
-    event_str = ": keep-alive\ndata: #{data}"
-    event     = @client.send(:parse_sse_event, event_str)
-    assert_kind_of A2A::Models::TaskStatusUpdateEvent, event
-  end
-
-  # --- parse_sse_stream ---
-
-  def test_parse_sse_stream_yields_events
-    ev1 = JSON.generate({ "result" => status_update_event_hash(state: "working") })
-    ev2 = JSON.generate({ "result" => status_update_event_hash(state: "completed", final: true) })
-    sse_body = "data: #{ev1}\n\ndata: #{ev2}\n\n"
-
-    events = []
-    @client.send(:parse_sse_stream, fake_response(sse_body)) { |ev| events << ev }
-
-    assert_equal 2, events.length
-    assert_kind_of A2A::Models::TaskStatusUpdateEvent, events[0]
-    assert_kind_of A2A::Models::TaskStatusUpdateEvent, events[1]
-    assert_equal "working",   events[0].status.state
-    assert_equal "completed", events[1].status.state
-  end
-
-
-  def test_parse_sse_stream_handles_chunked_delivery
-    data     = JSON.generate({ "result" => status_update_event_hash })
-    sse_body = "data: #{data}\n\n"
-
-    events = []
-    @client.send(:parse_sse_stream, fake_response(sse_body, chunk_size: 5)) { |ev| events << ev }
-
-    assert_equal 1, events.length
-    assert_kind_of A2A::Models::TaskStatusUpdateEvent, events.first
-  end
-
-
-  def test_parse_sse_stream_skips_nil_events
-    sse_body = ": keep-alive\n\ndata: bad-json\n\n"
-
-    events = []
-    @client.send(:parse_sse_stream, fake_response(sse_body)) { |ev| events << ev }
-    assert_equal 0, events.length
+  def test_refused_stream_raises
+    app = build_app(card: build_card(capabilities: M::AgentCapabilities.new))
+    with_server(app) do |url|
+      assert_raises(A2A::UnsupportedOperationError) do
+        A2A.sse_client(url: url).send_subscribe(message: M::Message.user("hi")) { flunk }
+      end
+    end
+    assert_raises(A2A::InvalidAgentResponseError) { @client.send(:reject_response, "<html>") }
+    assert_raises(A2A::InvalidAgentResponseError) { @client.send(:reject_response, "{}") }
   end
 end

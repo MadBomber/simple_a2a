@@ -9,9 +9,10 @@
 #              completing the order
 #   /vault  — uses auth_required to demand a token before revealing data
 #
-# Each turn from the client is a separate tasks/send call. The executors
-# use message.context_id as a conversation key to distinguish first turns
-# from follow-ups.
+# Each turn from the client is a separate SendMessage call. A follow-up names
+# the task it continues, and the server then calls the executor with a
+# ResumeContext: ctx.message is the first message, ctx.resume_message the
+# new one.
 
 require_relative "../common_config"
 
@@ -26,35 +27,30 @@ BASE_URL = "http://localhost:9292"
 class OrderExecutor < A2A::Server::AgentExecutor
   MENU = %w[pizza pasta salad].freeze
 
-  def initialize
-    @pending = {}
-    @mutex   = Mutex.new
-  end
-
   def call(ctx)
-    conv_id = ctx.message.context_id
-    input   = ctx.message.text_content.strip.downcase
-    state   = @mutex.synchronize { @pending[conv_id] }
-
-    if state.nil?
-      @mutex.synchronize { @pending[conv_id] = :awaiting_item }
+    if ctx.is_a?(A2A::Server::ResumeContext)
+      take_order(ctx.task, ctx.resume_message.text_content.strip.downcase)
+    else
       ctx.task.require_input!(
         message: "What would you like to order? Options: #{MENU.join(', ')}"
       )
-    else
-      @mutex.synchronize { @pending.delete(conv_id) }
-      item = MENU.find { |m| input.include?(m) }
+    end
+  end
 
-      if item
-        ctx.task.complete!(artifacts: [
-          A2A::Models::Artifact.new(
-            name:  "confirmation",
-            parts: [A2A::Models::Part.text("Order confirmed: #{item}! It will be ready in 20 minutes.")]
-          )
-        ])
-      else
-        ctx.task.fail!(message: "Unknown item '#{input}'. Please choose from: #{MENU.join(', ')}")
-      end
+  private
+
+  def take_order(task, input)
+    item = MENU.find { |m| input.include?(m) }
+
+    if item
+      task.complete!(artifacts: [
+        A2A::Models::Artifact.new(
+          name:  "confirmation",
+          parts: [A2A::Models::Part.text("Order confirmed: #{item}! It will be ready in 20 minutes.")]
+        )
+      ])
+    else
+      task.fail!(message: "Unknown item '#{input}'. Please choose from: #{MENU.join(', ')}")
     end
   end
 end
@@ -70,21 +66,10 @@ class VaultExecutor < A2A::Server::AgentExecutor
   SECRET_TOKEN = "open-sesame"
   SECRET_DATA  = "The treasure is buried under the old oak tree at coordinates 48.8566°N, 2.3522°E."
 
-  def initialize
-    @pending = {}
-    @mutex   = Mutex.new
-  end
-
   def call(ctx)
-    conv_id = ctx.message.context_id
-    input   = ctx.message.text_content.strip
-    state   = @mutex.synchronize { @pending[conv_id] }
-
-    if state.nil?
-      @mutex.synchronize { @pending[conv_id] = :awaiting_token }
+    if !ctx.is_a?(A2A::Server::ResumeContext)
       ctx.task.require_auth!(message: "Access restricted. Provide your token to continue.")
-    elsif input == SECRET_TOKEN
-      @mutex.synchronize { @pending.delete(conv_id) }
+    elsif ctx.resume_message.text_content.strip == SECRET_TOKEN
       ctx.task.complete!(artifacts: [
         A2A::Models::Artifact.new(
           name:  "secret",
@@ -106,10 +91,8 @@ def make_card(name:, description:, skill:, path:)
     version:      "1.0",
     description:  description,
     capabilities: A2A::Models::AgentCapabilities.new,
-    skills:       [A2A::Models::AgentSkill.new(name: skill, description: description)],
-    interfaces:   [A2A::Models::AgentInterface.new(
-      type: "json-rpc", url: "#{BASE_URL}#{path}", version: "1.0"
-    )]
+    skills:       [A2A::Models::AgentSkill.new(name: skill, description: description, tags: [skill])],
+    supported_interfaces: [A2A::Models::AgentInterface.new(url: "#{BASE_URL}#{path}")]
   )
 end
 

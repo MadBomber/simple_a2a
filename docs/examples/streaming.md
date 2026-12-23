@@ -1,6 +1,6 @@
 # Streaming Demo
 
-`examples/02_streaming` demonstrates `tasks/sendSubscribe` and Server-Sent Events (SSE). The server streams an article word by word, and the client prints chunks as they arrive.
+`examples/02_streaming` demonstrates `SendStreamingMessage` and Server-Sent Events (SSE). The server streams an article word by word, and the client prints chunks as they arrive.
 
 ## Files
 
@@ -44,7 +44,7 @@ def call(ctx)
   end
 
   ctx.task.complete!
-  ctx.emit_status(final: true)
+  ctx.emit_status
 end
 ```
 

@@ -21,11 +21,11 @@ bundle exec ruby examples/run 05_cancellation
 
 ## The scenario
 
-Three tasks (A, B, C) start simultaneously via `tasks/sendSubscribe`. Each runs a 10-step loop with 1-second pauses — a 10-second total runtime without intervention. After 3 seconds the client calls `tasks/cancel` on Task B. Task B transitions to `canceled`; Tasks A and C run to completion unaffected.
+Three tasks (A, B, C) start simultaneously via `SendStreamingMessage`. Each runs a 10-step loop with 1-second pauses — a 10-second total runtime without intervention. After 3 seconds the client calls `CancelTask` on Task B. Task B transitions to `canceled`; Tasks A and C run to completion unaffected.
 
 This demonstrates three protocol guarantees:
 
-1. **Mid-flight cancellation** — `tasks/cancel` interrupts a running task without touching sibling tasks.
+1. **Mid-flight cancellation** — `CancelTask` interrupts a running task without touching sibling tasks.
 2. **Cooperative cancellation** — the executor checks `ctx.task.terminal?` between steps and exits cleanly when cancelled.
 3. **Terminal state isolation** — the `canceled` state is terminal; subsequent executor steps are skipped.
 
@@ -51,12 +51,12 @@ class SlowExecutor < A2A::Server::AgentExecutor
 
     return if ctx.task.terminal?
     ctx.task.complete!
-    ctx.emit_status(final: true)
+    ctx.emit_status
   end
 end
 ```
 
-The `AgentCapabilities` declares `streaming: true` so clients know to use `tasks/sendSubscribe`.
+The `AgentCapabilities` declares `streaming: true` so clients know to use `SendStreamingMessage`.
 
 ---
 
@@ -97,9 +97,9 @@ Task C: completed  ✓
 
 | Spec section | What the demo shows |
 |---|---|
-| `tasks/cancel` | Client sends a cancel request by task ID while the task is mid-execution |
-| `canceled` terminal state | Task B transitions to `canceled`; its SSE stream receives a final status event and closes |
+| `CancelTask` | Client sends a cancel request by task ID while the task is mid-execution |
+| `canceled` terminal state | Task B transitions to `canceled`; its SSE stream receives that status and closes |
 | Concurrent task isolation | Tasks A and C are unaffected by the cancellation of task B |
-| `AgentExecutor#cancel` | Default implementation calls `task.cancel!` and emits a final status event |
+| `AgentExecutor#cancel` | Default implementation calls `task.cancel!` and emits the status |
 | `TaskState` lifecycle | `submitted → working → canceled` vs `submitted → working → completed` |
 | Cooperative cancellation | Executor checks `ctx.task.terminal?` between steps and exits early when cancelled |

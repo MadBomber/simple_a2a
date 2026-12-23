@@ -8,12 +8,13 @@
 #
 # What this demo shows:
 #   1. A local webhook receiver starts on port 9293 to capture push deliveries.
-#   2. A task is submitted via tasks/sendSubscribe to get its ID immediately.
-#   3. The client registers a webhook URL via tasks/pushNotification/set.
+#   2. A task is submitted via SendMessage with return_immediately, so the
+#      call comes back with the task ID while the agent is still working.
+#   3. The client registers a webhook URL via CreateTaskPushNotificationConfig.
 #   4. The server delivers an HTTP POST to the webhook after each step — no
 #      open SSE connection required for the client to receive updates.
-#   5. tasks/pushNotification/get and list confirm the config is stored.
-#   6. tasks/pushNotification/delete removes the config; list confirms it gone.
+#   5. GetTaskPushNotificationConfig and list confirm the config is stored.
+#   6. DeleteTaskPushNotificationConfig removes the config; list confirms it gone.
 
 require_relative "../common_config"
 require "webrick"
@@ -64,62 +65,46 @@ abort "Agent does not advertise push notification support." unless card.capabili
 divider
 
 # ---------------------------------------------------------------------------
-# Submit the task via sendSubscribe so it starts asynchronously.
-# We only need the task ID from the first event; the SSE thread then drains
-# silently in the background while we watch the webhook instead.
+# Submit the task. return_immediately: true hands back the task while the
+# agent is still working, so no connection stays open.
 # ---------------------------------------------------------------------------
 puts
-puts "Submitting task via tasks/sendSubscribe…"
+puts "Submitting task via SendMessage (return_immediately)…"
 
-task_id     = nil
-id_mutex    = Mutex.new
-sse_thread  = Thread.new do
-  A2A.sse_client(url: A2A_URL).send_subscribe(
-    message: A2A::Models::Message.user("run push demo")
-  ) do |event|
-    case event
-    when A2A::Models::TaskStatusUpdateEvent
-      id_mutex.synchronize { task_id ||= event.task_id }
-    end
-  end
-rescue => e
-  puts "  SSE error: #{e.message}"
-end
+task = base_client.send_message(
+  message:       A2A::Models::Message.user("run push demo"),
+  configuration: A2A::Models::SendMessageConfiguration.new(return_immediately: true)
+)
+task_id = task.id
 
-# Wait until we have the task ID (arrives with the first working event).
-loop do
-  sleep 0.05
-  break if id_mutex.synchronize { task_id }
-end
-
-puts "  Task started: id=#{task_id[0, 8]}"
+puts "  Task started: id=#{task_id[0, 8]} state=#{task.state}"
 puts
 
 # ---------------------------------------------------------------------------
-# Register the webhook via tasks/pushNotification/set
+# Register the webhook via CreateTaskPushNotificationConfig
 # ---------------------------------------------------------------------------
-puts "Registering webhook via tasks/pushNotification/set…"
-base_client.send(:rpc_call, "tasks/pushNotification/set", {
-  "id"                   => task_id,
-  "pushNotificationConfig" => { "webhookUrl" => WEBHOOK_URL }
-})
+puts "Registering webhook via CreateTaskPushNotificationConfig…"
+config = base_client.create_push_config(
+  task_id,
+  A2A::Models::TaskPushNotificationConfig.new(url: WEBHOOK_URL)
+)
 puts "  Webhook registered: #{WEBHOOK_URL}"
 puts
 
 # ---------------------------------------------------------------------------
-# Confirm storage via tasks/pushNotification/get and list
+# Confirm storage via GetTaskPushNotificationConfig and list
 # ---------------------------------------------------------------------------
-get_result  = base_client.send(:rpc_call, "tasks/pushNotification/get",  { "id" => task_id })
-list_result = base_client.send(:rpc_call, "tasks/pushNotification/list", {})
+stored  = base_client.get_push_config(task_id, config.id)
+configs = base_client.list_push_configs(task_id)
 
-puts "tasks/pushNotification/get  → webhookUrl=#{get_result&.dig("pushNotificationConfig", "webhookUrl")}"
-puts "tasks/pushNotification/list → #{list_result.length} config(s) registered"
+puts "GetTaskPushNotificationConfig   → url=#{stored.url}"
+puts "ListTaskPushNotificationConfigs → #{configs.length} config(s) registered"
 divider
 
 # ---------------------------------------------------------------------------
 # Watch push deliveries arrive from the server.
-# The server posts after each step; we print each payload as it lands.
-# Stop when we see a final=true delivery.
+# Each payload is a StreamResponse, the same envelope a stream carries. Stop
+# when a status event reports a terminal state.
 # ---------------------------------------------------------------------------
 puts
 puts "Watching webhook for incoming push notifications…"
@@ -128,19 +113,20 @@ puts
 
 received = []
 loop do
-  payload = webhook_queue.pop
-  received << payload
+  event = A2A::Models::StreamResponse.from_hash(webhook_queue.pop).payload
 
-  status  = payload.dig("status", "state") || "unknown"
-  message = payload.dig("status", "message")
-  final   = payload["final"]
+  case event
+  when A2A::Models::TaskArtifactUpdateEvent
+    puts "  push received → artifact=#{event.artifact.name}"
 
-  line = "  push received → state=#{status}"
-  line += " (#{message})" if message
-  line += "  [FINAL]"     if final
-  puts line
-
-  break if final
+  when A2A::Models::TaskStatusUpdateEvent
+    received << event
+    line = "  push received → state=#{event.status.state}"
+    line += " (#{event.status.message})" if event.status.message
+    line += "  [FINAL]"                   if event.final?
+    puts line
+    break if event.final?
+  end
 end
 
 puts
@@ -150,15 +136,12 @@ divider
 # Delete the push config and confirm it is gone
 # ---------------------------------------------------------------------------
 puts
-puts "Calling tasks/pushNotification/delete…"
-base_client.send(:rpc_call, "tasks/pushNotification/delete", { "id" => task_id })
+puts "Calling DeleteTaskPushNotificationConfig…"
+base_client.delete_push_config(task_id, config.id)
 
-list_after = base_client.send(:rpc_call, "tasks/pushNotification/list", {})
-puts "tasks/pushNotification/list → #{list_after.length} config(s) remaining"
+list_after = base_client.list_push_configs(task_id)
+puts "ListTaskPushNotificationConfigs → #{list_after.length} config(s) remaining"
 puts
-
-# Wait for the SSE thread to close naturally now that the task is complete.
-sse_thread.join(5)
 
 # ---------------------------------------------------------------------------
 # Summary
@@ -167,8 +150,8 @@ divider
 puts
 puts "=== Summary ==="
 puts "  Push notifications received : #{received.length}"
-puts "  States delivered            : #{received.map { |p| p.dig("status", "state") }.join(" → ")}"
-puts "  Final delivery seen         : #{received.any? { |p| p["final"] } ? 'yes' : 'no'}"
+puts "  States delivered            : #{received.map { |p| p.status.state }.join(" → ")}"
+puts "  Final delivery seen         : #{received.any?(&:final?) ? 'yes' : 'no'}"
 puts "  Config cleaned up           : #{list_after.empty? ? 'yes' : 'no'}"
 puts
 
@@ -176,12 +159,12 @@ puts
 # Verification
 # ---------------------------------------------------------------------------
 puts "=== Verification ==="
-states     = received.map { |p| p.dig("status", "state") }
+states     = received.map { |p| p.status.state }
 last_state = states.last
 
 push_ok    = received.length >= 2
-final_ok   = received.last&.fetch("final", false)
-state_ok   = last_state == "completed"
+final_ok   = received.last&.final?
+state_ok   = last_state == A2A::Models::Types::TaskState::COMPLETED
 cleanup_ok = list_after.empty?
 
 puts "  Push notifications received (≥2) : #{push_ok    ? 'PASS' : 'FAIL'}"

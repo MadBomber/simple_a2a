@@ -22,7 +22,7 @@ class TestServerContext < Minitest::Test
     @router   = FakeEventRouter.new
     @task     = A2A::Models::Task.new(
       id: "t-1", context_id: "c-1",
-      status: A2A::Models::TaskStatus.new(state: "submitted")
+      status: A2A::Models::TaskStatus.new(state: "TASK_STATE_SUBMITTED")
     )
     @message  = A2A::Models::Message.user("hello")
     @ctx      = A2A::Server::Context.new(
@@ -54,7 +54,7 @@ class TestServerContext < Minitest::Test
     task_id, event = @router.published.first
     assert_equal "t-1", task_id
     assert_instance_of A2A::Models::TaskStatusUpdateEvent, event
-    assert_equal "working", event.status.state
+    assert_equal "TASK_STATE_WORKING", event.status.state
     refute event.final?
     assert_equal @task, @storage.find("t-1")
   end
@@ -100,7 +100,7 @@ class TestResumeContext < Minitest::Test
     @router       = FakeEventRouter.new
     @task         = A2A::Models::Task.new(
       id: "t-1", context_id: "c-1",
-      status: A2A::Models::TaskStatus.new(state: "input_required")
+      status: A2A::Models::TaskStatus.new(state: "TASK_STATE_INPUT_REQUIRED")
     )
     @message      = A2A::Models::Message.user("original")
     @resume_msg   = A2A::Models::Message.user("here is the input")
@@ -125,7 +125,7 @@ class TestAgentExecutor < Minitest::Test
     @router  = FakeEventRouter.new
     @task    = A2A::Models::Task.new(
       id: "t-1", context_id: "c-1",
-      status: A2A::Models::TaskStatus.new(state: "submitted")
+      status: A2A::Models::TaskStatus.new(state: "TASK_STATE_SUBMITTED")
     )
     @ctx = A2A::Server::Context.new(
       task: @task, message: A2A::Models::Message.user("hi"),
@@ -143,11 +143,11 @@ class TestAgentExecutor < Minitest::Test
   def test_cancel_transitions_to_canceled
     executor = A2A::Server::AgentExecutor.new
     executor.cancel(@ctx)
-    assert_equal "canceled", @task.state
+    assert_equal "TASK_STATE_CANCELED", @task.state
     assert_equal 1, @router.published.length
     _, event = @router.published.first
     assert event.final?
-    assert_equal "canceled", event.status.state
+    assert_equal "TASK_STATE_CANCELED", event.status.state
   end
 
 
@@ -158,6 +158,6 @@ class TestAgentExecutor < Minitest::Test
       end
     end.new
     executor.call(@ctx)
-    assert_equal "completed", @task.state
+    assert_equal "TASK_STATE_COMPLETED", @task.state
   end
 end

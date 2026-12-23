@@ -1,81 +1,99 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "support/agent_helper"
 
 class TestPushSender < Minitest::Test
+  include AgentHelper
+
   def setup
     @sender = A2A::Server::PushSender.new
-    @config = A2A::Models::PushNotificationConfig.new(webhook_url: "https://example.com/hook")
-    @event  = A2A::Models::TaskStatusUpdateEvent.new(
-      task_id: "t-1",
-      context_id: "c-1",
-      status: A2A::Models::TaskStatus.new(state: "completed", timestamp: "2026-01-01T00:00:00Z"),
-      final: true
-    )
+    status  = M::TaskStatus.new(state: State::COMPLETED)
+    @event  = M::TaskStatusUpdateEvent.new(task_id: "t-1", context_id: "c-1", status: status)
+    @task   = M::Task.new(id: "t-1", status: status)
   end
 
 
-  def test_deliver_returns_false_for_nil_config
-    refute @sender.deliver(nil, @event)
+  def config(url: "https://example.com/hook", version: nil, **)
+    M::TaskPushNotificationConfig.new(url: url, **).tap { |value| value.protocol_version = version }
   end
 
 
-  def test_deliver_returns_false_for_invalid_config
-    bad = A2A::Models::PushNotificationConfig.new(webhook_url: "")
-    refute @sender.deliver(bad, @event)
+  def headers(config, sender: @sender) = sender.send(:build_headers, config, "{}")
+
+
+  def auth(scheme, credentials = nil) = M::AuthenticationInfo.new(scheme: scheme, credentials: credentials)
+
+
+  def test_deliver_is_false_without_a_usable_config
+    [nil, "text", config(url: ""), config(url: "ftp://example.com"), config(url: "::")].each do |value|
+      assert_equal false, @sender.deliver(value, @event)
+    end
   end
 
 
-  def test_deliver_returns_false_for_non_config
-    refute @sender.deliver("not a config", @event)
+  def test_deliver_is_false_on_a_connection_error
+    sender = A2A::Server::PushSender.new(allow_private_networks: true)
+    assert_equal false, sender.deliver(config(url: "http://localhost:1"), @event)
   end
 
 
-  def test_deliver_returns_false_on_connection_error
-    config = A2A::Models::PushNotificationConfig.new(webhook_url: "http://localhost:1")
-    result = @sender.deliver(config, @event)
-    refute result
+  def test_payload_is_a_stream_response
+    payload = JSON.parse(@sender.send(:build_payload, config, @event))
+    assert_equal "t-1", payload.dig("statusUpdate", "taskId")
   end
 
 
-  def test_build_headers_no_auth
-    sender = A2A::Server::PushSender.new
-    headers = sender.send(:build_headers, @config, "{}")
-    assert_equal "application/json", headers["Content-Type"]
-    refute headers.key?("Authorization")
+  def test_0_3_payload_is_a_bare_task
+    payload = JSON.parse(@sender.send(:build_payload, config(version: "0.3"), @task))
+    assert_equal %w[task completed], [payload["kind"], payload.dig("status", "state")]
+    assert_equal "application/json", headers(config(version: "0.3"))["Content-Type"]
   end
 
 
-  def test_build_headers_bearer_no_key
-    auth = A2A::Models::AuthenticationInfo.new(scheme: "bearer", value: "unused")
-    config = A2A::Models::PushNotificationConfig.new(
-      webhook_url: "https://example.com/hook",
-      authentication_info: auth
-    )
-    headers = @sender.send(:build_headers, config, "{}")
-    assert headers.key?("Authorization")
-    assert_match(/^Bearer /, headers["Authorization"])
+  def test_headers
+    assert_equal({ "Content-Type" => "application/a2a+json" }, headers(config))
+    assert_equal "tok", headers(config(token: "tok"))["X-A2A-Notification-Token"]
+    assert_equal "Basic abc", headers(config(authentication: auth("Basic", "abc")))["Authorization"]
   end
 
 
-  def test_build_headers_custom_header_name
-    auth = A2A::Models::AuthenticationInfo.new(
-      scheme: "token", value: "my-token", header_name: "X-Webhook-Token"
-    )
-    config = A2A::Models::PushNotificationConfig.new(
-      webhook_url: "https://example.com/hook",
-      authentication_info: auth
-    )
-    headers = @sender.send(:build_headers, config, "{}")
-    assert headers.key?("X-Webhook-Token")
-    assert_equal "Token my-token", headers["X-Webhook-Token"]
+  def test_bearer_without_credentials_is_signed_with_the_servers_key
+    key    = OpenSSL::PKey::RSA.new(2048)
+    sender = A2A::Server::PushSender.new(private_key: key, key_id: "k1", issuer: "me")
+    value  = headers(config(authentication: auth("Bearer")), sender: sender)["Authorization"]
+    claims, header = JWT.decode(value.delete_prefix("Bearer "), key.public_key, true, algorithm: "RS256")
+    assert_equal "me", claims["iss"]
+    assert_equal Digest::SHA256.hexdigest("{}"), claims["payload_hash"]
+    assert_equal "k1", header["kid"]
   end
 
 
-  def test_build_payload_is_json
-    payload = @sender.send(:build_payload, @event)
-    parsed = JSON.parse(payload)
-    assert_equal "t-1", parsed["taskId"]
-    assert_equal true, parsed["final"]
+  def test_a_scheme_without_credentials_is_never_sent_unauthenticated
+    assert_raises(A2A::ConfigurationError) { headers(config(authentication: auth("Bearer"))) }
+  end
+
+
+  def test_private_addresses
+    %w[127.0.0.1 10.1.2.3 172.16.0.1 192.168.1.1 169.254.169.254 0.0.0.0 100.64.0.1
+       ::1 :: fe80::1%lo0 fd00::1 ::ffff:127.0.0.1].each do |address|
+      assert @sender.send(:private_address?, address), address
+    end
+    %w[93.184.216.34 2606:2800:220:1::1].each do |address|
+      refute @sender.send(:private_address?, address), address
+    end
+  end
+
+
+  def test_private_webhooks_are_refused_unless_allowed
+    calls = 0
+    with_server(->(_env) { (calls += 1) && [204, {}, []] }) do |url|
+      assert_equal false, @sender.deliver(config(url: url), @event)
+      assert_equal 0, calls
+      assert_equal true,
+                   A2A::Server::PushSender.new(allow_private_networks: true).deliver(config(url: url),
+                                                                                     @event)
+      assert_equal 1, calls
+    end
   end
 end

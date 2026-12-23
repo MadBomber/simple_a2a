@@ -98,7 +98,7 @@ divider
 puts
 puts "=== Verification ==="
 
-all_completed = results.all? { |r| r[:state] == "completed" }
+all_completed = results.all? { |r| r[:state] == A2A::Models::Types::TaskState::COMPLETED }
 
 pipeline_correct = results.all? do |r|
   words    = r[:input].split

@@ -79,7 +79,7 @@ puts "=== Verification ==="
 
 card_ok      = card.name == "SecureAgent"
 rejected_ok  = unauth_error&.message&.include?("Unauthorized")
-accepted_ok  = auth_task.status.state == "completed"
+accepted_ok  = auth_task.status.state == A2A::Models::Types::TaskState::COMPLETED
 result_ok    = auth_result&.include?("[authorized]")
 
 puts "  Agent card discoverable without auth : #{card_ok     ? 'PASS' : 'FAIL'}"

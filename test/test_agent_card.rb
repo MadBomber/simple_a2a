@@ -6,13 +6,15 @@ class TestAgentCard < Minitest::Test
   def minimal_card
     A2A::Models::AgentCard.new(
       name: "TestAgent",
+      description: "Tests",
       version: "1.0",
       capabilities: A2A::Models::AgentCapabilities.new,
       skills: [
-        A2A::Models::AgentSkill.new(name: "ask")
+        A2A::Models::AgentSkill.new(name: "Ask Me!", description: "Asks", tags: ["qa"])
       ],
-      interfaces: [
-        A2A::Models::AgentInterface.new(type: "json-rpc", url: "https://example.com/a2a", version: "1.0")
+      supported_interfaces: [
+        A2A::Models::AgentInterface.new(protocol_binding: "JSONRPC", url: "https://example.com/a2a",
+                                        protocol_version: "1.0")
       ]
     )
   end
@@ -61,14 +63,14 @@ class TestAgentCard < Minitest::Test
 
 
   def test_agent_provider
-    prov = A2A::Models::AgentProvider.new(name: "Acme Corp", url: "https://acme.example.com")
+    prov = A2A::Models::AgentProvider.new(organization: "Acme Corp", url: "https://acme.example.com")
     assert prov.valid?
-    assert_equal "Acme Corp", prov.name
+    assert_equal "Acme Corp", prov.organization
   end
 
 
-  def test_agent_provider_requires_name
-    prov = A2A::Models::AgentProvider.new(name: nil)
+  def test_agent_provider_requires_organization
+    prov = A2A::Models::AgentProvider.new(organization: nil, url: "https://x")
     refute prov.valid?
   end
 
@@ -80,7 +82,7 @@ class TestAgentCard < Minitest::Test
 
 
   def test_agent_interface_requires_all_fields
-    iface = A2A::Models::AgentInterface.new(type: "json-rpc", url: nil, version: "1.0")
+    iface = A2A::Models::AgentInterface.new(protocol_binding: "JSONRPC", url: nil, protocol_version: "1.0")
     refute iface.valid?
   end
 
@@ -93,9 +95,9 @@ class TestAgentCard < Minitest::Test
     assert_equal "1.0", card2.version
     assert_instance_of A2A::Models::AgentCapabilities, card2.capabilities
     assert_equal 1, card2.skills.length
-    assert_equal "ask", card2.skills.first.name
-    assert_equal 1, card2.interfaces.length
-    assert_equal "https://example.com/a2a", card2.interfaces.first.url
+    assert_equal "Ask Me!", card2.skills.first.name
+    assert_equal 1, card2.supported_interfaces.length
+    assert_equal "https://example.com/a2a", card2.supported_interfaces.first.url
   end
 
 
@@ -105,7 +107,8 @@ class TestAgentCard < Minitest::Test
       "version" => "2.0",
       "capabilities" => { "streaming" => true, "pushNotifications" => false, "extendedAgentCard" => false },
       "skills" => [{ "name" => "compute" }],
-      "interfaces" => [{ "type" => "json-rpc", "url" => "https://api.example.com", "version" => "1.0" }]
+      "supportedInterfaces" => [{ "protocolBinding" => "JSONRPC", "url" => "https://api.example.com",
+                                  "protocolVersion" => "1.0" }]
     }
     card = A2A::Models::AgentCard.from_hash(h)
     assert_equal "MyAgent", card.name
@@ -116,52 +119,59 @@ class TestAgentCard < Minitest::Test
 
   def test_with_provider
     card = minimal_card
-    card.provider = A2A::Models::AgentProvider.new(name: "Acme")
+    card.provider = A2A::Models::AgentProvider.new(organization: "Acme", url: "https://acme.example.com")
     h = card.to_h
     card2 = A2A::Models::AgentCard.from_hash(h)
     assert_instance_of A2A::Models::AgentProvider, card2.provider
-    assert_equal "Acme", card2.provider.name
+    assert_equal "Acme", card2.provider.organization
+  end
+end
+
+
+class TestAgentCardParts < Minitest::Test
+  M = A2A::Models
+
+  def test_skill_id_comes_from_the_name
+    assert_equal "ask-me", M::AgentSkill.new(name: "Ask Me!").id
+    assert_equal "own", M::AgentSkill.new(name: "Ask", id: "own").id
+  end
+
+
+  def test_required_lists_must_not_be_empty
+    refute M::AgentSkill.new(name: "a", description: "b").valid?
+    assert M::AgentSkill.new(name: "a", description: "b", tags: ["c"]).valid?
+  end
+
+
+  def test_interface_defaults
+    interface = M::AgentInterface.new(url: "https://x")
+    assert interface.valid?
+    assert_equal %w[JSONRPC 1.0], [interface.protocol_binding, interface.protocol_version]
   end
 end
 
 
 class TestSecurityScheme < Minitest::Test
-  def test_requires_type
-    ss = A2A::Models::SecurityScheme.new(type: nil)
-    refute ss.valid?
+  S = A2A::Models::SecurityScheme
+
+  def test_factories
+    { S.http(scheme: "bearer", bearer_format: "JWT") => "httpAuthSecurityScheme",
+      S.api_key(location: "header", name: "X-Api-Key") => "apiKeySecurityScheme",
+      S.oauth2(flows: { "deviceCode" => {} }) => "oauth2SecurityScheme",
+      S.open_id_connect(open_id_connect_url: "https://x") => "openIdConnectSecurityScheme",
+      S.mutual_tls(description: "certs") => "mtlsSecurityScheme" }.each do |scheme, member|
+      assert scheme.valid?, member
+      assert_equal [member], scheme.to_h.keys
+      assert_equal scheme, S.from_hash(scheme.to_h)
+    end
   end
 
 
-  def test_http_scheme
-    ss = A2A::Models::SecurityScheme.new(type: "http", scheme: "bearer", bearer_format: "JWT")
-    assert ss.valid?
-    assert_equal "http", ss.type
-    assert_equal "bearer", ss.scheme
-    assert_equal "JWT", ss.bearer_format
-  end
-
-
-  def test_api_key_scheme
-    ss = A2A::Models::SecurityScheme.new(type: "apiKey", in: "header", name: "X-Api-Key")
-    assert ss.valid?
-    assert_equal "apiKey", ss.type
-  end
-
-
-  def test_to_h_camel_case_keys
-    ss = A2A::Models::SecurityScheme.new(type: "http", scheme: "bearer", bearer_format: "JWT")
-    h = ss.to_h
-    assert h.key?("type")
-    assert h.key?("bearerFormat")
-    refute h.key?("bearer_format")
-  end
-
-
-  def test_from_hash_roundtrip
-    h = { "type" => "http", "scheme" => "bearer", "bearerFormat" => "JWT" }
-    ss = A2A::Models::SecurityScheme.from_hash(h)
-    assert_equal "http", ss.type
-    assert_equal "bearer", ss.scheme
-    assert_equal "JWT", ss.bearer_format
+  def test_exactly_one_scheme
+    refute S.new.valid?
+    refute S.http(scheme: nil).valid?
+    both = S.http(scheme: "basic")
+    both.mtls_security_scheme = S::MutualTLS.new
+    refute both.valid?
   end
 end

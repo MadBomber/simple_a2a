@@ -2,11 +2,21 @@
 
 module A2A
   module Models
+    # Wrapper around exactly one of the things a stream or webhook can carry.
+    # The member name says which one it is.
     class StreamResponse < Base
-      attribute :task
-      attribute :message
-      attribute :status_update
-      attribute :artifact_update
+      attribute :task,            type: Task
+      attribute :message,         type: Message
+      attribute :status_update,   type: TaskStatusUpdateEvent
+      attribute :artifact_update, type: TaskArtifactUpdateEvent
+
+      def self.wrap(event)
+        name, = attributes.find { |_, opts| event.is_a?(opts[:type]) }
+        raise ArgumentError, "cannot stream a #{event.class}" unless name
+
+        new(name => event)
+      end
+
 
       def task?            = !task.nil?
       def message?         = !message.nil?
@@ -14,20 +24,13 @@ module A2A
       def artifact_update? = !artifact_update.nil?
 
 
-      def self.from_hash(hash)
-        return nil if hash.nil?
+      def payload
+        task || message || status_update || artifact_update
+      end
 
-        if hash["task"]
-          new(task: Task.from_hash(hash["task"]))
-        elsif hash["message"]
-          new(message: Message.from_hash(hash["message"]))
-        elsif hash["statusUpdate"]
-          new(status_update: hash["statusUpdate"])
-        elsif hash["artifactUpdate"]
-          new(artifact_update: hash["artifactUpdate"])
-        else
-          new
-        end
+
+      def valid?
+        [task, message, status_update, artifact_update].compact.one?
       end
     end
   end

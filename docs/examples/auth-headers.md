@@ -21,7 +21,7 @@ bundle exec ruby examples/run 10_auth_headers
 
 ## The scenario
 
-The server enforces a Bearer token on all `POST /` (RPC) requests. `GET /agentCard` is deliberately left public so agents remain discoverable without credentials.
+The server enforces a Bearer token on all `POST /` (RPC) requests. `GET /.well-known/agent-card.json` is deliberately left public so agents remain discoverable without credentials.
 
 Two clients are created with the same URL:
 
@@ -98,7 +98,7 @@ The same option applies to `A2A.sse_client` for streaming subscriptions.
 | Spec section | What the demo shows |
 |---|---|
 | `A2A.client(headers:)` | `headers: { "Authorization" => "Bearer token" }` appended to every request |
-| `AgentCard` public discovery | `GET /agentCard` succeeds without authentication — agents are discoverable |
+| `AgentCard` public discovery | `GET /.well-known/agent-card.json` succeeds without authentication — agents are discoverable |
 | Bearer token authentication | `Authorization: Bearer <token>` header checked on all POST (RPC) requests |
 | Rack middleware composition | `BearerAuthMiddleware.new(rack_app, token:)` wraps the standard app without library changes |
 | JSON-RPC error on rejection | Middleware returns a well-formed JSON-RPC error body so the client can rescue `A2A::Error` |

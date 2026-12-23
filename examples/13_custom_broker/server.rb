@@ -283,12 +283,10 @@ def agent_card(name:, description:, skills:, path:)
     description:  description,
     capabilities: A2A::Models::AgentCapabilities.new,
     skills:       skills.map { |s|
-      A2A::Models::AgentSkill.new(name: s[:name], description: s[:desc])
+      A2A::Models::AgentSkill.new(name: s[:name], description: s[:desc], tags: [s[:name]])
     },
-    interfaces: [
-      A2A::Models::AgentInterface.new(
-        type: "json-rpc", url: "#{BASE_URL}#{path}", version: "1.0"
-      )
+    supported_interfaces: [
+      A2A::Models::AgentInterface.new(url: "#{BASE_URL}#{path}")
     ]
   )
 end
@@ -369,15 +367,17 @@ broker_card = A2A::Models::AgentCard.new(
   description:  "TF-IDF-ranked broker with synonym expansion and confidence thresholding",
   version:      "1.0.0",
   capabilities: A2A::Models::AgentCapabilities.new,
-  interfaces:   [],
+  supported_interfaces: [],
   skills: [
     A2A::Models::AgentSkill.new(
       name:        "IDF-ranked routing",
-      description: "Scores agents by inverse document frequency so discriminating terms outweigh common ones"
+      description: "Scores agents by inverse document frequency so discriminating terms outweigh common ones",
+      tags:        ["IDF-ranked routing"]
     ),
     A2A::Models::AgentSkill.new(
       name:        "synonym expansion",
-      description: "Expands domain synonyms (forex, equity, cook…) before scoring to improve recall"
+      description: "Expands domain synonyms (forex, equity, cook…) before scoring to improve recall",
+      tags:        ["synonym expansion"]
     ),
   ]
 )

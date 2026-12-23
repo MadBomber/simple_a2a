@@ -9,6 +9,8 @@
 | [`A2A::Client`](client/index.md) | HTTP client (sync JSON-RPC + SSE streaming) |
 | [`A2A::Storage`](storage/index.md) | Task persistence — Memory backend, pluggable base |
 | `A2A::JsonRpc` | JSON-RPC 2.0 request/response/error layer |
+| `A2A::Protocol` | Supported versions and version negotiation |
+| `A2A::Compat::V03` | Translation to and from A2A 0.3 |
 
 ## Top-level module
 
@@ -24,5 +26,5 @@ A2A.sse_client(**opts)   # → A2A::Client::SSE.new(**opts)
 ## Constants
 
 ```ruby
-A2A::VERSION   # => "0.1.0"
+A2A::VERSION
 ```

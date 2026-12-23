@@ -17,9 +17,14 @@ module A2A
       end
 
 
+      # Falcon's response cache is off: it can label an uncompressed copy of
+      # the agent card as gzip.
+      def self.middleware(app) = Falcon::Server.middleware(app, cache: false)
+
+
       def run
         endpoint = Async::HTTP::Endpoint.parse("http://#{@host}:#{@port}")
-        server   = Falcon::Server.new(Falcon::Server.middleware(@app), endpoint)
+        server   = Falcon::Server.new(self.class.middleware(@app), endpoint)
 
         Async do
           server.run

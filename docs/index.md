@@ -16,12 +16,12 @@
 
 A complete A2A client and server in a single package, built on the async Ruby ecosystem with Falcon as the recommended HTTP server.
 
-- Full A2A v1.0 protocol, backward compatible with v0.3
+- A2A v1.0 protocol, and v0.3 for peers that have not moved on
 - JSON-RPC 2.0 over HTTP(S)
 - Server-Sent Events (SSE) streaming
-- Push notifications via webhooks (RS256 JWT)
+- Push notifications to webhooks
 - Task lifecycle: `submitted → working → completed/failed/canceled`
-- AgentCard discovery at `GET /agentCard`
+- AgentCard discovery at `GET /.well-known/agent-card.json`
 - Multi-agent hosting via `A2A.multi_server`
 - `async` gem ecosystem — non-blocking I/O
 - Falcon HTTP server; any Rack-compatible server
@@ -86,11 +86,10 @@ end
 card = A2A::Models::AgentCard.new(
   name:         "MyAgent",
   version:      "1.0",
+  description:  "Repeats what it is told",
   capabilities: A2A::Models::AgentCapabilities.new,
-  skills:       [A2A::Models::AgentSkill.new(name: "reply")],
-  interfaces:   [A2A::Models::AgentInterface.new(
-    type: "json-rpc", url: "http://localhost:9292", version: "1.0"
-  )]
+  skills:       [A2A::Models::AgentSkill.new(name: "reply", description: "Repeats your message", tags: ["demo"])],
+  supported_interfaces: [A2A::Models::AgentInterface.new(url: "http://localhost:9292")]
 )
 
 # 3. Start the server
@@ -101,7 +100,7 @@ A2A.server(agent_card: card, executor: MyExecutor.new).run
 # Client — send a task to any A2A agent
 client = A2A.client(url: "http://localhost:9292")
 task   = client.send_task(message: A2A::Models::Message.user("hello"))
-puts task.status.state   # => "completed"
+puts task.status.state   # => "TASK_STATE_COMPLETED"
 ```
 
 ---
@@ -112,8 +111,8 @@ The repository includes three demo applications under `examples/`:
 
 | Demo | Shows |
 |---|---|
-| `01_basic_usage` | Agent discovery, `tasks/send`, task listing, task lookup, and error handling |
-| `02_streaming` | `tasks/sendSubscribe` with Server-Sent Events and incremental artifact chunks |
+| `01_basic_usage` | Agent discovery, `SendMessage`, task listing, task lookup, and error handling |
+| `02_streaming` | `SendStreamingMessage` with Server-Sent Events and incremental artifact chunks |
 | `03_llm_research` | Multi-agent routing, parallel streaming LLM calls, evaluator agent, and a Sinatra web client |
 
 Run the basic and streaming demos end-to-end with:

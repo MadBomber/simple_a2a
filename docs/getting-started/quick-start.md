@@ -32,13 +32,10 @@ The **AgentCard** describes your agent to clients:
 card = A2A::Models::AgentCard.new(
   name:         "EchoAgent",
   version:      "1.0",
+  description:  "Echoes what you send",
   capabilities: A2A::Models::AgentCapabilities.new,
-  skills:       [A2A::Models::AgentSkill.new(name: "echo", description: "Echoes your input")],
-  interfaces:   [A2A::Models::AgentInterface.new(
-    type:    "json-rpc",
-    url:     "http://localhost:9292",
-    version: "1.0"
-  )]
+  skills:       [A2A::Models::AgentSkill.new(name: "echo", description: "Echoes your input", tags: ["echo"])],
+  supported_interfaces: [A2A::Models::AgentInterface.new(url: "http://localhost:9292")]
 )
 ```
 
@@ -71,7 +68,7 @@ require "simple_a2a"
 client = A2A.client(url: "http://localhost:9292")
 
 task = client.send_task(message: A2A::Models::Message.user("hello there"))
-puts task.status.state                               # => "completed"
+puts task.status.state                               # => "TASK_STATE_COMPLETED"
 puts task.artifacts.first.parts.first.text           # => "Echo: hello there"
 ```
 

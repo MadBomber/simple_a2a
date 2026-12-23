@@ -29,23 +29,8 @@ module A2A
       private
 
       def rack_app
-        url_map = @agents.transform_values { |cfg| build_app(cfg) }
+        url_map = @agents.transform_values { |cfg| App.build(**cfg) }
         Rack::URLMap.new(url_map)
-      end
-
-
-      # Each agent needs its own App subclass so class-level configure state
-      # doesn't bleed between agents.
-      def build_app(cfg)
-        klass = Class.new(App)
-        klass.configure(
-          agent_card: cfg[:agent_card],
-          storage: cfg[:storage] || Storage::Memory.new,
-          executor: cfg[:executor],
-          broadcast_registry: BroadcastRegistry.new,
-          push_sender: cfg[:push_sender]
-        )
-        klass.freeze.app
       end
     end
   end

@@ -8,7 +8,8 @@ module A2A
       attribute :timestamp
 
       def initialize(**kwargs)
-        kwargs[:timestamp] ||= Time.now.iso8601
+        kwargs[:timestamp] ||= Protocol.timestamp
+        kwargs[:message] = Message.agent(kwargs[:message]) if kwargs[:message].is_a?(String)
         super
       end
 

@@ -42,7 +42,7 @@ class SlowExecutor < A2A::Server::AgentExecutor
         parts: [A2A::Models::Part.text("All #{STEPS} steps finished for task #{ctx.task.id[0, 8]}")]
       )
     ])
-    ctx.emit_status(final: true)
+    ctx.emit_status
   end
 end
 
@@ -57,15 +57,12 @@ card = A2A::Models::AgentCard.new(
   skills: [
     A2A::Models::AgentSkill.new(
       name:        "slow_task",
-      description: "Runs 10 steps at 1 s each; can be cancelled at any point"
+      description: "Runs 10 steps at 1 s each; can be cancelled at any point",
+      tags:        ["slow_task"]
     )
   ],
-  interfaces: [
-    A2A::Models::AgentInterface.new(
-      type:    "json-rpc",
-      url:     "http://localhost:9292",
-      version: "1.0"
-    )
+  supported_interfaces: [
+    A2A::Models::AgentInterface.new(url: "http://localhost:9292")
   ]
 )
 

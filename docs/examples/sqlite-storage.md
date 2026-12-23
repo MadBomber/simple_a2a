@@ -107,7 +107,7 @@ storage = SqliteStorage.new(db_path)
 A2A.server(agent_card: card, executor: EchoExecutor.new, storage: storage).run
 ```
 
-No other library configuration is needed. The server's built-in RPC handlers (`tasks/get`, `tasks/list`, `tasks/cancel`, etc.) all use the injected store.
+No other library configuration is needed. The server's built-in RPC handlers (`GetTask`, `ListTasks`, `CancelTask`, etc.) all use the injected store.
 
 ---
 

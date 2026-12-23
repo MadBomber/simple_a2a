@@ -142,7 +142,7 @@ class StreamingExecutor < A2A::Server::AgentExecutor
     end
 
     ctx.task.complete!
-    ctx.emit_status(final: true)
+    ctx.emit_status
   end
 end
 
@@ -157,15 +157,12 @@ card = A2A::Models::AgentCard.new(
   skills: [
     A2A::Models::AgentSkill.new(
       name:        "stream",
-      description: "Returns article text word-by-word via SSE at 600 WPM"
+      description: "Returns article text word-by-word via SSE at 600 WPM",
+      tags:        ["stream"]
     )
   ],
-  interfaces: [
-    A2A::Models::AgentInterface.new(
-      type:    "json-rpc",
-      url:     "http://localhost:9292",
-      version: "1.0"
-    )
+  supported_interfaces: [
+    A2A::Models::AgentInterface.new(url: "http://localhost:9292")
   ]
 )
 

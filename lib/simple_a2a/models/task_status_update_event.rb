@@ -6,15 +6,11 @@ module A2A
       attribute :task_id,    required: true
       attribute :context_id, required: true
       attribute :status,     type: TaskStatus, required: true
-      attribute :final,      default: false
       attribute :metadata
 
-      def final? = !!final
-
-
-      def to_h
-        super.merge("type" => "TaskStatusUpdateEvent")
-      end
+      # A2A 1.0 has no "final" flag: a terminal or interrupted state ends the
+      # stream.
+      def final? = status.terminal? || status.interrupted?
     end
   end
 end

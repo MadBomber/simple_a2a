@@ -33,7 +33,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "async",       "~> 2.0"
   spec.add_dependency "async-http",  "~> 0.66"
   spec.add_dependency "falcon",      "~> 0.47"
-  spec.add_dependency "jwt",         "~> 2.0"
+  spec.add_dependency "jwt",         "~> 3.3", ">= 3.3.1"
   spec.add_dependency "logger",      "~> 1.6"
   spec.add_dependency "rack",        "~> 3.0"
   spec.add_dependency "ractor_queue", "~> 0.2"

@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Ruby 3.2 or higher (tested on Ruby 4.0)
+- Ruby 4.0 or higher
 - Bundler 2.x
 
 ## Gemfile
@@ -37,12 +37,11 @@ gem install simple_a2a
 | `zeitwerk` | Autoloading |
 | `jwt` | RS256 JWT signing for push notification webhooks |
 | `logger` | Ruby standard logger (bundled gem in Ruby 4.0+) |
-| `simple_flow` | Pipeline composition for executor chains |
-| `typed_bus` | Per-task SSE event fan-out |
+| `ractor_queue` | Per-subscriber event queues for streaming |
 
 ## Verifying the install
 
 ```ruby
 require "simple_a2a"
-puts A2A::VERSION   # => "0.1.0"
+puts A2A::VERSION
 ```

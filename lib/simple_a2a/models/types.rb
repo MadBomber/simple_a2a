@@ -3,15 +3,16 @@
 module A2A
   module Models
     module Types
+      # Enum values are the ProtoJSON names from the A2A 1.0 specification.
       module TaskState
-        SUBMITTED      = "submitted"
-        WORKING        = "working"
-        COMPLETED      = "completed"
-        FAILED         = "failed"
-        CANCELED       = "canceled"
-        REJECTED       = "rejected"
-        INPUT_REQUIRED = "input_required"
-        AUTH_REQUIRED  = "auth_required"
+        SUBMITTED      = "TASK_STATE_SUBMITTED"
+        WORKING        = "TASK_STATE_WORKING"
+        COMPLETED      = "TASK_STATE_COMPLETED"
+        FAILED         = "TASK_STATE_FAILED"
+        CANCELED       = "TASK_STATE_CANCELED"
+        REJECTED       = "TASK_STATE_REJECTED"
+        INPUT_REQUIRED = "TASK_STATE_INPUT_REQUIRED"
+        AUTH_REQUIRED  = "TASK_STATE_AUTH_REQUIRED"
 
         TERMINAL    = [COMPLETED, FAILED, CANCELED, REJECTED].freeze
         INTERRUPTED = [INPUT_REQUIRED, AUTH_REQUIRED].freeze
@@ -25,16 +26,16 @@ module A2A
 
 
       module Role
-        USER  = "user"
-        AGENT = "agent"
+        USER  = "ROLE_USER"
+        AGENT = "ROLE_AGENT"
         ALL   = [USER, AGENT].freeze
       end
 
 
       module BindingType
-        JSON_RPC = "json-rpc"
-        HTTP     = "http"
-        GRPC     = "grpc"
+        JSON_RPC = "JSONRPC"
+        HTTP     = "HTTP+JSON"
+        GRPC     = "GRPC"
       end
     end
   end

@@ -7,7 +7,7 @@ class TestStorageMemory < Minitest::Test
     @store = A2A::Storage::Memory.new
     @task  = A2A::Models::Task.new(
       id: "t-1",
-      status: A2A::Models::TaskStatus.new(state: "submitted")
+      status: A2A::Models::TaskStatus.new(state: "TASK_STATE_SUBMITTED")
     )
   end
 
@@ -53,7 +53,7 @@ class TestStorageMemory < Minitest::Test
   def test_list_returns_all_tasks
     task2 = A2A::Models::Task.new(
       id: "t-2",
-      status: A2A::Models::TaskStatus.new(state: "working")
+      status: A2A::Models::TaskStatus.new(state: "TASK_STATE_WORKING")
     )
     @store.save(@task)
     @store.save(task2)
@@ -86,7 +86,7 @@ class TestStorageMemory < Minitest::Test
     @store.save(@task)
     @task.start!
     @store.save(@task)
-    assert_equal "working", @store.find("t-1").state
+    assert_equal "TASK_STATE_WORKING", @store.find("t-1").state
     assert_equal 1, @store.size
   end
 

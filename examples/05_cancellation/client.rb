@@ -7,10 +7,10 @@
 #   bundle exec ruby examples/05_cancellation/server.rb
 #
 # What this demo shows:
-#   1. Three tasks (A, B, C) are started via tasks/sendSubscribe so each
+#   1. Three tasks (A, B, C) are started via SendStreamingMessage so each
 #      runs asynchronously inside Falcon's reactor.
 #   2. After 3 seconds — while all tasks are still mid-flight — task B is
-#      cancelled via tasks/cancel.
+#      cancelled via CancelTask.
 #   3. Task B's SSE stream receives a final canceled status event and closes.
 #   4. Tasks A and C run to completion, unaffected.
 #   5. Final states: A=completed, B=canceled, C=completed.
@@ -47,7 +47,7 @@ divider
 # as the first status event arrives from each task.
 # ---------------------------------------------------------------------------
 puts
-puts "Starting tasks A, B, and C via tasks/sendSubscribe…"
+puts "Starting tasks A, B, and C via SendStreamingMessage…"
 puts "(each would take 10 s; task B will be cancelled after #{CANCEL_SEC}s)"
 puts
 
@@ -71,8 +71,6 @@ threads = %w[A B C].map do |label|
       when A2A::Models::TaskArtifactUpdateEvent
         all_events[label] << event
 
-      when Hash
-        puts col(label, "error: #{event.dig('error', 'message')}")
       end
     end
   rescue => e
@@ -121,9 +119,9 @@ puts "=== Final States ==="
               .last&.artifact&.parts&.first&.text
 
   state = last_st&.status&.state || "unknown"
-  line  = "state=#{state.ljust(10)}  events received=#{events.length}"
+  line  = "state=#{state.ljust(20)}  events received=#{events.length}"
   line += "  result: #{artifact}"       if artifact
-  line += "  ← cancelled mid-flight"   if state == "canceled"
+  line += "  ← cancelled mid-flight"   if state == A2A::Models::Types::TaskState::CANCELED
   puts col(label, line)
 end
 
@@ -139,9 +137,9 @@ def final_state(events)
         .last&.status&.state
 end
 
-a_ok = final_state(all_events["A"]) == "completed"
-b_ok = final_state(all_events["B"]) == "canceled"
-c_ok = final_state(all_events["C"]) == "completed"
+a_ok = final_state(all_events["A"]) == A2A::Models::Types::TaskState::COMPLETED
+b_ok = final_state(all_events["B"]) == A2A::Models::Types::TaskState::CANCELED
+c_ok = final_state(all_events["C"]) == A2A::Models::Types::TaskState::COMPLETED
 
 puts "  Task A completed normally : #{a_ok ? 'PASS' : 'FAIL'}"
 puts "  Task B was cancelled      : #{b_ok ? 'PASS' : 'FAIL'}"

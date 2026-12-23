@@ -1,153 +1,116 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "support/agent_helper"
 
 class TestClientBase < Minitest::Test
-  def setup
-    @client = A2A::Client::Base.new(url: "http://localhost:9292")
-  end
+  include AgentHelper
 
-
-  def stub_http_post(result_or_error, &)
-    body = if result_or_error.key?(:error)
-             JSON.generate({ "jsonrpc" => "2.0", "id" => "1", "error" => result_or_error[:error] })
-           else
-             JSON.generate({ "jsonrpc" => "2.0", "id" => "1", "result" => result_or_error[:result] })
-           end
-    @client.stub(:http_post, body, &)
-  end
-
-
-  def stub_http_get(body_hash, &)
-    @client.stub(:http_get, JSON.generate(body_hash), &)
-  end
-
-
-  def task_hash(state: "completed")
-    {
-      "id" => "task-1",
-      "contextId" => "ctx-1",
-      "status" => { "state" => state, "timestamp" => "2026-01-01T00:00:00Z" },
-      "artifacts" => [],
-      "metadata" => {},
-      "kind" => "task"
-    }
-  end
-
-
-  def agent_card_hash
-    {
-      "name" => "TestAgent",
-      "version" => "1.0",
-      "capabilities" => {},
-      "skills" => [],
-      "interfaces" => []
-    }
-  end
-
-  # --- agent_card ---
-
-  def test_agent_card_returns_agent_card
-    stub_http_get(agent_card_hash) do
-      card = @client.agent_card
-      assert_kind_of A2A::Models::AgentCard, card
-      assert_equal "TestAgent", card.name
+  # Answers every call with the given result and records what was sent.
+  def client_returning(result = nil, error: nil, **)
+    client = A2A::Client::Base.new(url: "http://localhost:9292", **)
+    @sent  = sent = []
+    client.define_singleton_method(:http_post) do |body|
+      sent << JSON.parse(body)
+      JSON.generate({ "jsonrpc" => "2.0", "id" => "1", "result" => result, "error" => error }.compact)
     end
-  end
-
-  # --- send_task ---
-
-  def test_send_task_returns_task
-    stub_http_post(result: task_hash) do
-      msg  = A2A::Models::Message.user("hello")
-      task = @client.send_task(message: msg)
-      assert_kind_of A2A::Models::Task, task
-      assert_equal "task-1", task.id
-    end
+    client
   end
 
 
-  def test_send_task_accepts_hash_message
-    stub_http_post(result: task_hash) do
-      msg_hash = A2A::Models::Message.user("hi").to_h
-      task     = @client.send_task(message: msg_hash)
-      assert_kind_of A2A::Models::Task, task
-    end
+  def task_hash = { "id" => "t", "contextId" => "c", "status" => { "state" => State::COMPLETED } }
+
+
+  def test_send_message_returns_a_task_or_a_message
+    task    = client_returning({ "task" => task_hash }).send_message(message: M::Message.user("hi"))
+    message = client_returning({ "message" => user_message("yo") }).send_task(message: user_message)
+    assert_instance_of M::Task, task
+    assert_equal "yo", message.text_content
+    assert_raises(A2A::InvalidAgentResponseError) { client_returning({}).send_message(message: user_message) }
   end
 
 
-  def test_send_task_with_task_id_option
-    captured_json = nil
-    @client.stub(:http_post, lambda { |body|
-      captured_json = JSON.parse(body)
-      JSON.generate({ "jsonrpc" => "2.0", "id" => "x", "result" => task_hash })
-    }) do
-      @client.send_task(message: A2A::Models::Message.user("hi"), task_id: "my-id")
-    end
-    assert_equal "my-id", captured_json["params"]["id"]
+  def test_ids_go_into_the_message
+    message = M::Message.user("hi")
+    client_returning({ "task" => task_hash })
+      .send_message(message: message, task_id: "t", context_id: "c", metadata: { "m" => 1 },
+                    configuration: M::SendMessageConfiguration.new(history_length: 2))
+    assert_equal "SendMessage", @sent.first["method"]
+    params = @sent.first["params"]
+    assert_equal %w[t c], params["message"].values_at("taskId", "contextId")
+    assert_equal 2, params.dig("configuration", "historyLength")
+    assert_equal({ "m" => 1 }, params["metadata"])
+    assert_nil message.task_id
   end
 
 
-  def test_send_task_raises_on_error
-    err = { "code" => -32_001, "message" => "not found" }
-    stub_http_post(error: err) do
-      assert_raises(A2A::Error) do
-        @client.send_task(message: A2A::Models::Message.user("hi"))
+  def test_errors_raise_the_matching_class
+    { -32_001 => A2A::TaskNotFoundError, -32_009 => A2A::VersionNotSupportedError,
+      -32_602 => A2A::JsonRpc::InvalidParamsError, -32_603 => A2A::Error,
+      5 => A2A::Error }.each do |code, klass|
+      error = assert_raises(A2A::Error) do
+        client_returning(error: { "code" => code, "message" => "no" }).get_task("t")
       end
-    end
-  end
-
-  # --- get_task ---
-
-  def test_get_task_returns_task
-    stub_http_post(result: task_hash) do
-      task = @client.get_task("task-1")
-      assert_kind_of A2A::Models::Task, task
-      assert_equal "task-1", task.id
+      assert_instance_of klass, error
+      assert_equal "no", error.message
     end
   end
 
 
-  def test_get_task_raises_on_error
-    err = { "code" => -32_001, "message" => "Task not found" }
-    stub_http_post(error: err) do
-      assert_raises(A2A::Error) { @client.get_task("no-such") }
-    end
-  end
-
-  # --- list_tasks ---
-
-  def test_list_tasks_returns_array
-    stub_http_post(result: [task_hash]) do
-      tasks = @client.list_tasks
-      assert_kind_of Array, tasks
-      assert_equal 1, tasks.length
-      assert_kind_of A2A::Models::Task, tasks.first
-    end
+  def test_list_tasks
+    page = { "tasks" => [task_hash], "nextPageToken" => "n", "pageSize" => 1, "totalSize" => 2 }
+    list = client_returning(page)
+           .list_tasks(page_size: 1, status_timestamp_after: Time.utc(2026))
+    assert_equal ["t"], list.map(&:id)
+    assert_equal [1, 1, 2], [list.size, list.page_size, list.total_size]
+    assert list.more?
+    refute list.empty?
+    assert_equal({ "pageSize" => 1, "statusTimestampAfter" => "2026-01-01T00:00:00.000Z" },
+                 @sent.first["params"])
   end
 
 
-  def test_list_tasks_empty
-    stub_http_post(result: []) do
-      assert_equal [], @client.list_tasks
-    end
+  def test_headers
+    client = A2A::Client::Base.new(url: "http://x", extensions: %w[a b],
+                                   headers: { authorization: "Bearer t" })
+    assert_equal({ "content-type" => "application/json", "a2a-version" => "1.0", "a2a-extensions" => "a,b",
+                   "authorization" => "Bearer t" }, client.send(:rpc_headers))
+    assert_raises(A2A::VersionNotSupportedError) { A2A::Client::Base.new(url: "http://x", protocol_version: "0.2") }
   end
 
-  # --- cancel_task ---
 
-  def test_cancel_task_returns_task
-    stub_http_post(result: task_hash(state: "canceled")) do
-      task = @client.cancel_task("task-1")
-      assert_kind_of A2A::Models::Task, task
-    end
+  def test_speaking_v03
+    old    = { "kind" => "task", "id" => "t", "status" => { "state" => "input-required" } }
+    client = client_returning(old, protocol_version: "0.3")
+    assert_equal State::INPUT_REQUIRED, client.send_message(message: M::Message.user("hi")).state
+    assert_equal "message/send", @sent.last["method"]
+    assert_equal "user", @sent.last.dig("params", "message", "role")
+    assert_equal State::INPUT_REQUIRED, client.get_task("t").state
+    assert_equal "tasks/get", @sent.last["method"]
+    assert_raises(A2A::UnsupportedOperationError) { client.list_tasks }
   end
 
-  # --- rpc_call error handling ---
 
-  def test_rpc_error_raises_a2a_error
-    err = { "code" => -32_603, "message" => "Internal error" }
-    stub_http_post(error: err) do
-      assert_raises(A2A::Error) { @client.list_tasks }
+  def test_everything_against_a_live_server
+    capable = build_card(capabilities: M::AgentCapabilities.new(push_notifications: true,
+                                                                extended_agent_card: true))
+    asking  = executor { |ctx| ctx.task.require_input!(message: "Well?") }
+    app     = build_app(card: capable, executor: asking, extended_agent_card: build_card(name: "Extended"))
+    with_server(app) do |url|
+      %w[1.0 0.3].each do |version|
+        client = A2A.client(url: url, protocol_version: version)
+        assert_equal "TestAgent", client.agent_card.name
+        assert_equal "Extended", client.extended_agent_card.name
+
+        task   = client.send_message(message: M::Message.user("hi"))
+        config = client.create_push_config(task.id, M::TaskPushNotificationConfig.new(url: "https://example.com"))
+        assert_equal config, client.get_push_config(task.id, config.id)
+        assert_equal [config], client.list_push_configs(task.id)
+        assert_nil client.delete_push_config(task.id, config.id)
+        assert_empty client.list_push_configs(task.id)
+        assert_equal State::CANCELED, client.cancel_task(task.id).state
+      end
+      assert_equal 2, A2A.client(url: url).list_tasks.size
     end
   end
 end

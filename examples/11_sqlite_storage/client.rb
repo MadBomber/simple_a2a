@@ -98,7 +98,7 @@ else
   divider
 
   all_present   = results.none?(&:nil?)
-  all_completed = results.compact.all? { |t| t.status.state == "completed" }
+  all_completed = results.compact.all? { |t| t.status.state == A2A::Models::Types::TaskState::COMPLETED }
   count_ok      = results.length == ids.length
 
   puts

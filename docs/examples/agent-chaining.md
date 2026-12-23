@@ -102,6 +102,6 @@ The client also fetches agent cards from all three paths to show they are indepe
 | Agent-to-agent delegation | An executor uses `A2A.client` to call peer agents during task execution |
 | `A2A.multi_server` | Three agents hosted at `/reverse`, `/shout`, `/pipeline` on one port |
 | Agent Card discovery | Client discovers all three cards; pipeline card describes its composed capability |
-| `tasks/send` | Sub-agents called synchronously within the pipeline executor's fiber |
+| `SendMessage` | Sub-agents called synchronously within the pipeline executor's fiber |
 | Protocol transparency | Internal A2A calls use the same JSON-RPC wire format as external calls |
 | Composability | Any agent can act as both a server (to its caller) and a client (to its dependencies) |

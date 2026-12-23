@@ -148,7 +148,7 @@ class TestModelsBase < Minitest::Test
     t = Time.now
     obj = klass.new(created_at: t)
     h = obj.to_h
-    assert_equal t.iso8601, h["createdAt"]
+    assert_equal t.getutc.iso8601(3), h["createdAt"]
   end
 
 

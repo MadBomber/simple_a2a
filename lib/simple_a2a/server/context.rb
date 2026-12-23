@@ -19,12 +19,13 @@ module A2A
       end
 
 
-      def emit_status(final: false)
+      # @param final [Boolean] ignored; A2A 1.0 derives it from the state.
+      #   Accepted so that executors written for earlier versions still work.
+      def emit_status(final: nil) # rubocop:disable Lint/UnusedMethodArgument
         event = Models::TaskStatusUpdateEvent.new(
           task_id: task.id,
           context_id: task.context_id,
-          status: task.status,
-          final: final
+          status: task.status
         )
         storage.save(task)
         event_router.publish(task.id, event)

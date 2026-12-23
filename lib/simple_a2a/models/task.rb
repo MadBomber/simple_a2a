@@ -22,6 +22,28 @@ module A2A
       def interrupted? = status&.interrupted? || false
 
 
+      # A copy that later changes to this task cannot reach.
+      def snapshot = self.class.from_hash(to_h)
+
+
+      # Task as a hash, with history and artifacts trimmed for a response.
+      #
+      # @param history_length [Integer, nil] most recent messages to keep; nil
+      #   keeps all, 0 drops the field (spec 3.2.4)
+      def to_response(history_length: nil, include_artifacts: true)
+        hash = to_h
+        hash["history"] = hash["history"].last(history_length) if history_length
+        hash.delete("history") if hash["history"] == []
+        hash.delete("artifacts") unless include_artifacts
+        hash
+      end
+
+
+      def add_message(message)
+        self.history = history + [message]
+      end
+
+
       def start!
         transition!(Types::TaskState::WORKING)
       end

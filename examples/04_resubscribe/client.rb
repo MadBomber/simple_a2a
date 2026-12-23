@@ -7,8 +7,8 @@
 #   bundle exec ruby examples/04_resubscribe/server.rb
 #
 # What this demo shows:
-#   1. Subscriber 1 starts a streaming task via tasks/sendSubscribe.
-#   2. Once the task ID is known, Subscriber 2 attaches via tasks/resubscribe.
+#   1. Subscriber 1 starts a streaming task via SendStreamingMessage.
+#   2. Once the task ID is known, Subscriber 2 attaches via SubscribeToTask.
 #   3. Subscriber 2's first event is the current Task snapshot — not an
 #      artifact or status update — proving it joined an in-flight stream.
 #   4. Both subscribers then receive the remaining events independently.
@@ -32,8 +32,8 @@ def divider = puts("─" * (WIDTH * 2 + 16))
 
 def print_header
   puts
-  puts col("subscriber-1", "tasks/sendSubscribe (new task)") +
-       col("subscriber-2", "tasks/resubscribe   (join mid-stream)")
+  puts col("subscriber-1", "SendStreamingMessage (new task)") +
+       col("subscriber-2", "SubscribeToTask   (join mid-stream)")
   divider
 end
 
@@ -78,8 +78,6 @@ Async do |reactor|
       when A2A::Models::TaskArtifactUpdateEvent
         puts col("subscriber-1", event.artifact.parts.map(&:text).join)
 
-      when Hash
-        puts col("subscriber-1", "(error) #{event.dig('error', 'message')}")
       end
     end
   end
@@ -98,10 +96,9 @@ Async do |reactor|
     sub2_events << event
 
     case event
-    when Hash
+    when A2A::Models::Task
       # Task snapshot — the current state at the moment we subscribed.
-      state = event.dig("status", "state") || "unknown"
-      puts col("subscriber-2", "(snapshot) state=#{state}, steps so far: #{event['artifacts']&.length || 0}")
+      puts col("subscriber-2", "(snapshot) state=#{event.state}")
 
     when A2A::Models::TaskStatusUpdateEvent
       label = event.final? ? "status (final): #{event.status.state}" : "status: #{event.status.state}"
@@ -122,7 +119,7 @@ divider
 puts
 puts "=== Summary ==="
 
-snapshot = sub2_events.find { |e| e.is_a?(Hash) && e.key?("status") }
+snapshot = sub2_events.find { |e| e.is_a?(A2A::Models::Task) }
 sub2_artifacts = sub2_events.select { |e| e.is_a?(A2A::Models::TaskArtifactUpdateEvent) }
 sub1_artifacts = sub1_events.select { |e| e.is_a?(A2A::Models::TaskArtifactUpdateEvent) }
 

@@ -9,9 +9,14 @@ module A2A
 
       BroadcastError = Struct.new(:message)
 
-      def initialize
-        @queues = []
-        @mutex  = Mutex.new
+      # @param on_event [#call, nil] also given each published event
+      # @param artifact_ids [Array<String>] artifacts that need no publishing
+      def initialize(on_event: nil, artifact_ids: [])
+        @queues       = []
+        @mutex        = Mutex.new
+        @on_event     = on_event
+        @last_status  = nil
+        @artifact_ids = artifact_ids.dup
       end
 
 
@@ -32,6 +37,18 @@ module A2A
       def publish(_task_id, event)
         snapshot = @mutex.synchronize { @queues.dup }
         snapshot.each { |q| q.async_push(event) }
+        remember(event)
+        @on_event&.call(event)
+      end
+
+
+      def seen_status?(status)
+        status.equal?(@last_status)
+      end
+
+
+      def seen_artifact?(artifact)
+        @artifact_ids.include?(artifact.artifact_id)
       end
 
 
@@ -45,6 +62,15 @@ module A2A
       def close
         snapshot = @mutex.synchronize { @queues.dup }
         snapshot.each { |q| q.async_push(DONE) }
+      end
+
+      private
+
+      def remember(event)
+        case event
+        when Models::TaskStatusUpdateEvent   then @last_status = event.status
+        when Models::TaskArtifactUpdateEvent then @artifact_ids << event.artifact.artifact_id
+        end
       end
     end
   end

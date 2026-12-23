@@ -41,7 +41,7 @@ begin
 
     case event
     when A2A::Models::TaskStatusUpdateEvent
-      start_time = Time.now if event.status.state == "working"
+      start_time = Time.now if event.status.state == A2A::Models::Types::TaskState::WORKING
 
     when A2A::Models::TaskArtifactUpdateEvent
       chunk = event.artifact.parts.map(&:text).join
