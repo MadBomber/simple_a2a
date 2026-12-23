@@ -1,7 +1,7 @@
 # simple_a2a
 
-> [!CAUTION]
-> This library is not fully compliant with the A2A or RFC 8615 specifications. It is under active development and should not be used in a production environment.
+> [!NOTE]
+> Implements A2A 1.0 and 0.3 over JSON-RPC. The gRPC and HTTP+JSON bindings and agent card signing are not implemented.
 
 <table>
   <tr>
