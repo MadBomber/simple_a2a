@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="../../assets/css/custom.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1202,10 +1202,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#key-concept-context_id" class="md-nav__link">
+  <a href="#key-concept-resuming-a-task" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Key concept — context_id
+        Key concept — resuming a task
       
     </span>
   </a>
@@ -1213,10 +1213,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#server-executor-state" class="md-nav__link">
+  <a href="#server-telling-the-turns-apart" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Server — executor state
+        Server — telling the turns apart
       
     </span>
   </a>
@@ -1279,7 +1279,7 @@
 <p><strong>Run it:</strong></p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>bundle<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>ruby<span class="w"> </span>examples/run<span class="w"> </span>08_interrupted_states
 </span></code></pre></div>
-<p><strong>What it shows:</strong> <code>input_required</code> and <code>auth_required</code> — the two interrupted task states — with multi-turn conversations threaded by <code>message.context_id</code>.</p>
+<p><strong>What it shows:</strong> <code>input_required</code> and <code>auth_required</code> — the two interrupted task states — with multi-turn conversations that resume one task.</p>
 <hr />
 <h2 id="files">Files<a class="headerlink" href="#files" title="Permanent link">&para;</a></h2>
 <table>
@@ -1296,7 +1296,7 @@
 </tr>
 <tr>
 <td><code>examples/08_interrupted_states/client.rb</code></td>
-<td>Drives two separate multi-turn conversations, each as a sequence of <code>tasks/send</code> calls</td>
+<td>Drives two separate multi-turn conversations, each as a sequence of <code>SendMessage</code> calls</td>
 </tr>
 </tbody>
 </table>
@@ -1306,7 +1306,7 @@
 <p><strong>Thread A — <code>input_required</code></strong></p>
 <ol>
 <li>Client sends "start order" → server returns <code>input_required</code> asking "what would you like?"</li>
-<li>Client sends "one large pizza" with the same <code>context_id</code> → server returns <code>completed</code> with the order confirmation.</li>
+<li>Client answers "pasta", naming the task → server returns <code>completed</code> with the order confirmation.</li>
 </ol>
 <p><strong>Thread B — <code>auth_required</code></strong></p>
 <ol>
@@ -1315,58 +1315,29 @@
 <li>Client sends correct token → server returns <code>completed</code> with the protected data.</li>
 </ol>
 <hr />
-<h2 id="key-concept-context_id">Key concept — <code>context_id</code><a class="headerlink" href="#key-concept-context_id" title="Permanent link">&para;</a></h2>
-<p>Each conversational turn is a separate <code>tasks/send</code> call. The server uses <code>message.context_id</code> to look up the in-progress conversation state:</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Client — build a message with an explicit context_id</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">msg</span><span class="p">(</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="ss">context_id</span><span class="p">:)</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Message</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="ss">role</span><span class="p">:</span><span class="w">       </span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">Role</span><span class="o">::</span><span class="no">USER</span><span class="p">,</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="ss">parts</span><span class="p">:</span><span class="w">      </span><span class="o">[</span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Part</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">text</span><span class="p">)</span><span class="o">]</span><span class="p">,</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="ss">context_id</span><span class="p">:</span><span class="w"> </span><span class="n">context_id</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="p">)</span>
-</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">end</span>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">context</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">SecureRandom</span><span class="o">.</span><span class="n">uuid</span>
-</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Turn 1</span>
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">task1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="o">.</span><span class="n">send_task</span><span class="p">(</span><span class="ss">message</span><span class="p">:</span><span class="w"> </span><span class="n">msg</span><span class="p">(</span><span class="s2">&quot;start order&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">context_id</span><span class="p">:</span><span class="w"> </span><span class="n">context</span><span class="p">))</span>
-</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c1"># task1.status.state =&gt; &quot;input_required&quot;</span>
-</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>
-</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="c1"># Turn 2</span>
-</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="n">task2</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="o">.</span><span class="n">send_task</span><span class="p">(</span><span class="ss">message</span><span class="p">:</span><span class="w"> </span><span class="n">msg</span><span class="p">(</span><span class="s2">&quot;one large pizza&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">context_id</span><span class="p">:</span><span class="w"> </span><span class="n">context</span><span class="p">))</span>
-</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="c1"># task2.status.state =&gt; &quot;completed&quot;</span>
+<h2 id="key-concept-resuming-a-task">Key concept — resuming a task<a class="headerlink" href="#key-concept-resuming-a-task" title="Permanent link">&para;</a></h2>
+<p>Each turn is a separate <code>SendMessage</code> call. A follow-up carries the ID of the task it continues:</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Turn 1</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="o">.</span><span class="n">send_message</span><span class="p">(</span><span class="ss">message</span><span class="p">:</span><span class="w"> </span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Message</span><span class="o">.</span><span class="n">user</span><span class="p">(</span><span class="s2">"I'd like to place an order"</span><span class="p">))</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">task</span><span class="o">.</span><span class="n">status</span><span class="o">.</span><span class="n">state</span><span class="w">          </span><span class="c1"># =&gt; "TASK_STATE_INPUT_REQUIRED"</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">task</span><span class="o">.</span><span class="n">status</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">to_s</span><span class="w">   </span><span class="c1"># =&gt; "What would you like to order? …"</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="c1"># Turn 2</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="o">.</span><span class="n">send_message</span><span class="p">(</span><span class="ss">message</span><span class="p">:</span><span class="w"> </span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Message</span><span class="o">.</span><span class="n">user</span><span class="p">(</span><span class="s2">"pasta"</span><span class="p">),</span><span class="w"> </span><span class="ss">task_id</span><span class="p">:</span><span class="w"> </span><span class="n">task</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">task</span><span class="o">.</span><span class="n">status</span><span class="o">.</span><span class="n">state</span><span class="w">          </span><span class="c1"># =&gt; "TASK_STATE_COMPLETED"</span>
 </span></code></pre></div>
 <hr />
-<h2 id="server-executor-state">Server — executor state<a class="headerlink" href="#server-executor-state" title="Permanent link">&para;</a></h2>
-<p>Each executor keeps a mutex-protected hash keyed by <code>context_id</code>:</p>
+<h2 id="server-telling-the-turns-apart">Server — telling the turns apart<a class="headerlink" href="#server-telling-the-turns-apart" title="Permanent link">&para;</a></h2>
+<p>A follow-up reaches the executor as an <code>A2A::Server::ResumeContext</code>, so the executor keeps no state of its own:</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">OrderExecutor</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="no">A2A</span><span class="o">::</span><span class="no">Server</span><span class="o">::</span><span class="no">AgentExecutor</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">initialize</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="vi">@pending</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{}</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="vi">@mutex</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="no">Mutex</span><span class="o">.</span><span class="n">new</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span><span class="k">end</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">call</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="n">cid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ctx</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">context_id</span>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="vi">@mutex</span><span class="o">.</span><span class="n">synchronize</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="vi">@pending</span><span class="o">[</span><span class="n">cid</span><span class="o">]</span><span class="w"> </span><span class="p">}</span>
-</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">      </span><span class="c1"># Turn 2 — complete the order</span>
-</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">      </span><span class="n">item</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ctx</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">text_content</span><span class="o">.</span><span class="n">strip</span>
-</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">      </span><span class="vi">@mutex</span><span class="o">.</span><span class="n">synchronize</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="vi">@pending</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="n">cid</span><span class="p">)</span><span class="w"> </span><span class="p">}</span>
-</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">      </span><span class="n">ctx</span><span class="o">.</span><span class="n">task</span><span class="o">.</span><span class="n">complete!</span><span class="p">(</span><span class="ss">artifacts</span><span class="p">:</span><span class="w"> </span><span class="o">[</span>
-</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">        </span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Artifact</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">          </span><span class="ss">parts</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Part</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">&quot;Order placed: </span><span class="si">#{</span><span class="n">item</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">]</span>
-</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">        </span><span class="p">)</span>
-</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="w">      </span><span class="o">]</span><span class="p">)</span>
-</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="w">    </span><span class="k">else</span>
-</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="w">      </span><span class="c1"># Turn 1 — ask what they want</span>
-</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="w">      </span><span class="vi">@mutex</span><span class="o">.</span><span class="n">synchronize</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="vi">@pending</span><span class="o">[</span><span class="n">cid</span><span class="o">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kp">true</span><span class="w"> </span><span class="p">}</span>
-</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="w">      </span><span class="n">ctx</span><span class="o">.</span><span class="n">task</span><span class="o">.</span><span class="n">require_input!</span><span class="p">(</span><span class="ss">message</span><span class="p">:</span><span class="w"> </span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Message</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-2-23"><a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="w">        </span><span class="ss">role</span><span class="p">:</span><span class="w">  </span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">Role</span><span class="o">::</span><span class="no">AGENT</span><span class="p">,</span>
-</span><span id="__span-2-24"><a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="w">        </span><span class="ss">parts</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Part</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">&quot;What would you like to order?&quot;</span><span class="p">)</span><span class="o">]</span>
-</span><span id="__span-2-25"><a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="w">      </span><span class="p">))</span>
-</span><span id="__span-2-26"><a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="w">    </span><span class="k">end</span>
-</span><span id="__span-2-27"><a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="w">  </span><span class="k">end</span>
-</span><span id="__span-2-28"><a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="k">end</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">call</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">ctx</span><span class="o">.</span><span class="n">is_a?</span><span class="p">(</span><span class="no">A2A</span><span class="o">::</span><span class="no">Server</span><span class="o">::</span><span class="no">ResumeContext</span><span class="p">)</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">      </span><span class="n">take_order</span><span class="p">(</span><span class="n">ctx</span><span class="o">.</span><span class="n">task</span><span class="p">,</span><span class="w"> </span><span class="n">ctx</span><span class="o">.</span><span class="n">resume_message</span><span class="o">.</span><span class="n">text_content</span><span class="o">.</span><span class="n">strip</span><span class="o">.</span><span class="n">downcase</span><span class="p">)</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="k">else</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">      </span><span class="n">ctx</span><span class="o">.</span><span class="n">task</span><span class="o">.</span><span class="n">require_input!</span><span class="p">(</span><span class="ss">message</span><span class="p">:</span><span class="w"> </span><span class="s2">"What would you like to order? Options: </span><span class="si">#{</span><span class="no">MENU</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">', '</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span><span class="k">end</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="k">end</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="k">end</span>
 </span></code></pre></div>
 <p>The <code>VaultAgent</code> follows the same pattern with <code>require_auth!</code> and a token check that stays in <code>auth_required</code> on a wrong value, demonstrating that the interrupted state is non-terminal and resumable.</p>
 <hr />
@@ -1389,11 +1360,11 @@
 </tr>
 <tr>
 <td>Multi-turn conversations</td>
-<td>Each follow-up is a new <code>tasks/send</code> carrying the same <code>context_id</code></td>
+<td>Each follow-up is a <code>SendMessage</code> carrying the task's ID</td>
 </tr>
 <tr>
-<td><code>Message.context_id</code></td>
-<td>Executor uses the message's <code>contextId</code> field to thread state across separate task calls</td>
+<td><code>Message.task_id</code></td>
+<td>The server resumes the task it names and passes the executor a <code>ResumeContext</code></td>
 </tr>
 <tr>
 <td><code>TaskState</code> interrupted vs terminal</td>
@@ -1497,10 +1468,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

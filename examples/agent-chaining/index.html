@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="../../assets/css/custom.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1352,7 +1352,7 @@
 </span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>
 </span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">    </span><span class="n">ctx</span><span class="o">.</span><span class="n">task</span><span class="o">.</span><span class="n">complete!</span><span class="p">(</span><span class="ss">artifacts</span><span class="p">:</span><span class="w"> </span><span class="o">[</span>
 </span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="w">      </span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Artifact</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">        </span><span class="nb">name</span><span class="p">:</span><span class="w">  </span><span class="s2">&quot;result&quot;</span><span class="p">,</span>
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">        </span><span class="nb">name</span><span class="p">:</span><span class="w">  </span><span class="s2">"result"</span><span class="p">,</span>
 </span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">        </span><span class="ss">parts</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Part</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">shouted</span><span class="p">)</span><span class="o">]</span>
 </span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">      </span><span class="p">)</span>
 </span><span id="__span-1-23"><a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="w">    </span><span class="o">]</span><span class="p">)</span>
@@ -1362,9 +1362,9 @@
 <p>All three agents are mounted on one port via <code>A2A.multi_server</code>:</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="no">A2A</span><span class="o">.</span><span class="n">multi_server</span><span class="p">(</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="ss">agents</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="s2">&quot;/reverse&quot;</span><span class="w">  </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">agent_card</span><span class="p">:</span><span class="w"> </span><span class="n">reverse_card</span><span class="p">,</span><span class="w">  </span><span class="ss">executor</span><span class="p">:</span><span class="w"> </span><span class="no">ReverseExecutor</span><span class="o">.</span><span class="n">new</span><span class="w"> </span><span class="p">},</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="s2">&quot;/shout&quot;</span><span class="w">    </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">agent_card</span><span class="p">:</span><span class="w"> </span><span class="n">shout_card</span><span class="p">,</span><span class="w">     </span><span class="ss">executor</span><span class="p">:</span><span class="w"> </span><span class="no">ShoutExecutor</span><span class="o">.</span><span class="n">new</span><span class="w"> </span><span class="p">},</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="s2">&quot;/pipeline&quot;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">agent_card</span><span class="p">:</span><span class="w"> </span><span class="n">pipeline_card</span><span class="p">,</span><span class="w">  </span><span class="ss">executor</span><span class="p">:</span><span class="w"> </span><span class="n">pipeline_executor</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="s2">"/reverse"</span><span class="w">  </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">agent_card</span><span class="p">:</span><span class="w"> </span><span class="n">reverse_card</span><span class="p">,</span><span class="w">  </span><span class="ss">executor</span><span class="p">:</span><span class="w"> </span><span class="no">ReverseExecutor</span><span class="o">.</span><span class="n">new</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="s2">"/shout"</span><span class="w">    </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">agent_card</span><span class="p">:</span><span class="w"> </span><span class="n">shout_card</span><span class="p">,</span><span class="w">     </span><span class="ss">executor</span><span class="p">:</span><span class="w"> </span><span class="no">ShoutExecutor</span><span class="o">.</span><span class="n">new</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="s2">"/pipeline"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">agent_card</span><span class="p">:</span><span class="w"> </span><span class="n">pipeline_card</span><span class="p">,</span><span class="w">  </span><span class="ss">executor</span><span class="p">:</span><span class="w"> </span><span class="n">pipeline_executor</span><span class="w"> </span><span class="p">}</span>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="p">},</span>
 </span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="ss">port</span><span class="p">:</span><span class="w"> </span><span class="mi">9292</span>
 </span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">)</span><span class="o">.</span><span class="n">run</span>
@@ -1372,10 +1372,10 @@
 <hr />
 <h2 id="client-flow">Client flow<a class="headerlink" href="#client-flow" title="Permanent link">&para;</a></h2>
 <p>The external client discovers all three agent cards then calls the pipeline:</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">A2A</span><span class="o">.</span><span class="n">client</span><span class="p">(</span><span class="ss">url</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;http://localhost:9292/pipeline&quot;</span><span class="p">)</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">task</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="o">.</span><span class="n">send_task</span><span class="p">(</span><span class="ss">message</span><span class="p">:</span><span class="w"> </span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Message</span><span class="o">.</span><span class="n">user</span><span class="p">(</span><span class="s2">&quot;hello world&quot;</span><span class="p">))</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">client</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">A2A</span><span class="o">.</span><span class="n">client</span><span class="p">(</span><span class="ss">url</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://localhost:9292/pipeline"</span><span class="p">)</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">task</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">client</span><span class="o">.</span><span class="n">send_task</span><span class="p">(</span><span class="ss">message</span><span class="p">:</span><span class="w"> </span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Message</span><span class="o">.</span><span class="n">user</span><span class="p">(</span><span class="s2">"hello world"</span><span class="p">))</span>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nb">puts</span><span class="w"> </span><span class="n">task</span><span class="o">.</span><span class="n">artifacts</span><span class="o">.</span><span class="n">first</span><span class="o">.</span><span class="n">parts</span><span class="o">.</span><span class="n">first</span><span class="o">.</span><span class="n">text</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># =&gt; &quot;DLROW OLLEH!!!&quot;</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># =&gt; "DLROW OLLEH!!!"</span>
 </span></code></pre></div>
 <p>The client also fetches agent cards from all three paths to show they are independently discoverable.</p>
 <hr />
@@ -1401,7 +1401,7 @@
 <td>Client discovers all three cards; pipeline card describes its composed capability</td>
 </tr>
 <tr>
-<td><code>tasks/send</code></td>
+<td><code>SendMessage</code></td>
 <td>Sub-agents called synchronously within the pipeline executor's fiber</td>
 </tr>
 <tr>
@@ -1506,10 +1506,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

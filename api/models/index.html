@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../assets/css/custom.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -911,6 +911,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#securityscheme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SecurityScheme
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -968,10 +979,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pushnotificationconfig" class="md-nav__link">
+  <a href="#taskpushnotificationconfig" class="md-nav__link">
     <span class="md-ellipsis">
       
-        PushNotificationConfig
+        TaskPushNotificationConfig
       
     </span>
   </a>
@@ -1544,6 +1555,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#securityscheme" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SecurityScheme
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1601,10 +1623,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pushnotificationconfig" class="md-nav__link">
+  <a href="#taskpushnotificationconfig" class="md-nav__link">
     <span class="md-ellipsis">
       
-        PushNotificationConfig
+        TaskPushNotificationConfig
       
     </span>
   </a>
@@ -1712,12 +1734,12 @@
 <p>All model classes live under <code>A2A::Models</code> and inherit from <code>A2A::Models::Base</code>, which provides a lightweight attribute DSL with camelCase JSON serialization.</p>
 <h2 id="part">Part<a class="headerlink" href="#part" title="Permanent link">&para;</a></h2>
 <p>The atomic content unit in a message or artifact.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Part</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">&quot;hello&quot;</span><span class="p">)</span><span class="w">                               </span><span class="c1"># text part</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Part</span><span class="o">.</span><span class="n">json</span><span class="p">({</span><span class="w"> </span><span class="ss">key</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;value&quot;</span><span class="w"> </span><span class="p">})</span><span class="w">                      </span><span class="c1"># JSON data part</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Part</span><span class="o">.</span><span class="n">from_url</span><span class="p">(</span><span class="s2">&quot;https://…&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">media_type</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;image/png&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1"># URL reference</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Part</span><span class="o">.</span><span class="n">binary</span><span class="p">(</span><span class="no">File</span><span class="o">.</span><span class="n">binread</span><span class="p">(</span><span class="s2">&quot;file.pdf&quot;</span><span class="p">),</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">                          </span><span class="ss">media_type</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;application/pdf&quot;</span><span class="p">,</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">                          </span><span class="ss">filename</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;file.pdf&quot;</span><span class="p">)</span><span class="w">                </span><span class="c1"># base64-encoded binary</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Part</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">"hello"</span><span class="p">)</span><span class="w">                               </span><span class="c1"># text part</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Part</span><span class="o">.</span><span class="n">json</span><span class="p">({</span><span class="w"> </span><span class="ss">key</span><span class="p">:</span><span class="w"> </span><span class="s2">"value"</span><span class="w"> </span><span class="p">})</span><span class="w">                      </span><span class="c1"># JSON data part</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Part</span><span class="o">.</span><span class="n">from_url</span><span class="p">(</span><span class="s2">"https://…"</span><span class="p">,</span><span class="w"> </span><span class="ss">media_type</span><span class="p">:</span><span class="w"> </span><span class="s2">"image/png"</span><span class="p">)</span><span class="w">  </span><span class="c1"># URL reference</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Part</span><span class="o">.</span><span class="n">binary</span><span class="p">(</span><span class="no">File</span><span class="o">.</span><span class="n">binread</span><span class="p">(</span><span class="s2">"file.pdf"</span><span class="p">),</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">                          </span><span class="ss">media_type</span><span class="p">:</span><span class="w"> </span><span class="s2">"application/pdf"</span><span class="p">,</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">                          </span><span class="ss">filename</span><span class="p">:</span><span class="w"> </span><span class="s2">"file.pdf"</span><span class="p">)</span><span class="w">                </span><span class="c1"># base64-encoded binary</span>
 </span></code></pre></div>
 <table>
 <thead>
@@ -1770,9 +1792,9 @@
 <hr />
 <h2 id="message">Message<a class="headerlink" href="#message" title="Permanent link">&para;</a></h2>
 <p>A message from a user or agent, composed of one or more Parts.</p>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Message</span><span class="o">.</span><span class="n">user</span><span class="p">(</span><span class="s2">&quot;hello&quot;</span><span class="p">)</span><span class="w">                        </span><span class="c1"># user message with text part</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Message</span><span class="o">.</span><span class="n">user</span><span class="p">(</span><span class="s2">&quot;prefix&quot;</span><span class="p">,</span><span class="w"> </span><span class="no">Part</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">&quot;…&quot;</span><span class="p">))</span><span class="w">      </span><span class="c1"># mixed content</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Message</span><span class="o">.</span><span class="n">agent</span><span class="p">(</span><span class="s2">&quot;I understand&quot;</span><span class="p">)</span><span class="w">                </span><span class="c1"># agent message</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Message</span><span class="o">.</span><span class="n">user</span><span class="p">(</span><span class="s2">"hello"</span><span class="p">)</span><span class="w">                        </span><span class="c1"># user message with text part</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Message</span><span class="o">.</span><span class="n">user</span><span class="p">(</span><span class="s2">"prefix"</span><span class="p">,</span><span class="w"> </span><span class="no">Part</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">"…"</span><span class="p">))</span><span class="w">      </span><span class="c1"># mixed content</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Message</span><span class="o">.</span><span class="n">agent</span><span class="p">(</span><span class="s2">"I understand"</span><span class="p">)</span><span class="w">                </span><span class="c1"># agent message</span>
 </span></code></pre></div>
 <table>
 <thead>
@@ -1794,7 +1816,7 @@
 <td><code>role</code></td>
 <td>String</td>
 <td>yes</td>
-<td><code>"user"</code> or <code>"agent"</code></td>
+<td><code>Types::Role::USER</code> or <code>Types::Role::AGENT</code></td>
 </tr>
 <tr>
 <td><code>parts</code></td>
@@ -1834,8 +1856,8 @@
 <h2 id="artifact">Artifact<a class="headerlink" href="#artifact" title="Permanent link">&para;</a></h2>
 <p>A structured output produced by an agent.</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Artifact</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nb">name</span><span class="p">:</span><span class="w">  </span><span class="s2">&quot;report&quot;</span><span class="p">,</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="ss">parts</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Part</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">&quot;The answer is 42&quot;</span><span class="p">)</span><span class="o">]</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nb">name</span><span class="p">:</span><span class="w">  </span><span class="s2">"report"</span><span class="p">,</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="ss">parts</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Part</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">"The answer is 42"</span><span class="p">)</span><span class="o">]</span>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">)</span>
 </span></code></pre></div>
 <table>
@@ -1882,9 +1904,9 @@
 <p>Note: <code>append</code> and <code>last_chunk</code> are <strong>not</strong> Artifact attributes — they are parameters on <code>ctx.emit_artifact(artifact, append:, last_chunk:)</code> and on <code>TaskArtifactUpdateEvent</code>.</p>
 <hr />
 <h2 id="task">Task<a class="headerlink" href="#task" title="Permanent link">&para;</a></h2>
-<p>Represents a unit of work. Tasks are created by the server on each <code>tasks/send</code> call.</p>
+<p>Represents a unit of work. The server creates one for each message that does not name an existing task.</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">task</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Task</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="ss">status</span><span class="p">:</span><span class="w"> </span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">TaskStatus</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">state</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;submitted&quot;</span><span class="p">)</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="ss">status</span><span class="p">:</span><span class="w"> </span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">TaskStatus</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">state</span><span class="p">:</span><span class="w"> </span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">::</span><span class="no">SUBMITTED</span><span class="p">)</span>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="p">)</span>
 </span></code></pre></div>
 <table>
@@ -1957,47 +1979,107 @@
 <tr>
 <td><code>message</code></td>
 <td>Message</td>
-<td>Optional status message</td>
+<td>Optional status message; a String is wrapped in an agent message</td>
 </tr>
 <tr>
 <td><code>timestamp</code></td>
 <td>String</td>
-<td>ISO 8601, auto-set to <code>Time.now.iso8601</code></td>
+<td>ISO 8601, UTC with milliseconds, set automatically</td>
 </tr>
 </tbody>
 </table>
 <hr />
 <h2 id="types">Types<a class="headerlink" href="#types" title="Permanent link">&para;</a></h2>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">::</span><span class="no">SUBMITTED</span><span class="w">      </span><span class="c1"># =&gt; &quot;submitted&quot;</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">::</span><span class="no">WORKING</span><span class="w">        </span><span class="c1"># =&gt; &quot;working&quot;</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">::</span><span class="no">COMPLETED</span><span class="w">      </span><span class="c1"># =&gt; &quot;completed&quot;</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">::</span><span class="no">FAILED</span><span class="w">         </span><span class="c1"># =&gt; &quot;failed&quot;</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">::</span><span class="no">CANCELED</span><span class="w">       </span><span class="c1"># =&gt; &quot;canceled&quot;</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">::</span><span class="no">REJECTED</span><span class="w">       </span><span class="c1"># =&gt; &quot;rejected&quot;</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">::</span><span class="no">INPUT_REQUIRED</span><span class="w"> </span><span class="c1"># =&gt; &quot;input_required&quot;</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">::</span><span class="no">AUTH_REQUIRED</span><span class="w">  </span><span class="c1"># =&gt; &quot;auth_required&quot;</span>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">::</span><span class="no">SUBMITTED</span><span class="w">      </span><span class="c1"># =&gt; "TASK_STATE_SUBMITTED"</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">::</span><span class="no">WORKING</span><span class="w">        </span><span class="c1"># =&gt; "TASK_STATE_WORKING"</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">::</span><span class="no">COMPLETED</span><span class="w">      </span><span class="c1"># =&gt; "TASK_STATE_COMPLETED"</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">::</span><span class="no">FAILED</span><span class="w">         </span><span class="c1"># =&gt; "TASK_STATE_FAILED"</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">::</span><span class="no">CANCELED</span><span class="w">       </span><span class="c1"># =&gt; "TASK_STATE_CANCELED"</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">::</span><span class="no">REJECTED</span><span class="w">       </span><span class="c1"># =&gt; "TASK_STATE_REJECTED"</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">::</span><span class="no">INPUT_REQUIRED</span><span class="w"> </span><span class="c1"># =&gt; "TASK_STATE_INPUT_REQUIRED"</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">::</span><span class="no">AUTH_REQUIRED</span><span class="w">  </span><span class="c1"># =&gt; "TASK_STATE_AUTH_REQUIRED"</span>
 </span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
 </span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">.</span><span class="n">terminal?</span><span class="p">(</span><span class="n">state</span><span class="p">)</span><span class="w">    </span><span class="c1"># =&gt; true/false</span>
 </span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">.</span><span class="n">interrupted?</span><span class="p">(</span><span class="n">state</span><span class="p">)</span><span class="w"> </span><span class="c1"># =&gt; true/false</span>
 </span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">TaskState</span><span class="o">.</span><span class="n">active?</span><span class="p">(</span><span class="n">state</span><span class="p">)</span><span class="w">      </span><span class="c1"># =&gt; true/false</span>
 </span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
-</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">Role</span><span class="o">::</span><span class="no">USER</span><span class="w">   </span><span class="c1"># =&gt; &quot;user&quot;</span>
-</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">Role</span><span class="o">::</span><span class="no">AGENT</span><span class="w">  </span><span class="c1"># =&gt; &quot;agent&quot;</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">Role</span><span class="o">::</span><span class="no">USER</span><span class="w">   </span><span class="c1"># =&gt; "ROLE_USER"</span>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Types</span><span class="o">::</span><span class="no">Role</span><span class="o">::</span><span class="no">AGENT</span><span class="w">  </span><span class="c1"># =&gt; "ROLE_AGENT"</span>
 </span></code></pre></div>
 <hr />
 <h2 id="agentcard">AgentCard<a class="headerlink" href="#agentcard" title="Permanent link">&para;</a></h2>
 <p>Describes an agent's identity and capabilities for discovery.</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">card</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">AgentCard</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nb">name</span><span class="p">:</span><span class="w">         </span><span class="s2">&quot;MyAgent&quot;</span><span class="p">,</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="ss">version</span><span class="p">:</span><span class="w">      </span><span class="s2">&quot;1.0&quot;</span><span class="p">,</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="ss">description</span><span class="p">:</span><span class="w">  </span><span class="s2">&quot;An example agent&quot;</span><span class="p">,</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nb">name</span><span class="p">:</span><span class="w">         </span><span class="s2">"MyAgent"</span><span class="p">,</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="ss">version</span><span class="p">:</span><span class="w">      </span><span class="s2">"1.0"</span><span class="p">,</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="ss">description</span><span class="p">:</span><span class="w">  </span><span class="s2">"An example agent"</span><span class="p">,</span>
 </span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span><span class="ss">capabilities</span><span class="p">:</span><span class="w"> </span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">AgentCapabilities</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">streaming</span><span class="p">:</span><span class="w"> </span><span class="kp">true</span><span class="p">),</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="ss">skills</span><span class="p">:</span><span class="w">       </span><span class="o">[</span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">AgentSkill</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="nb">name</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;greet&quot;</span><span class="p">)</span><span class="o">]</span><span class="p">,</span>
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="ss">interfaces</span><span class="p">:</span><span class="w">   </span><span class="o">[</span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">AgentInterface</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="ss">type</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;json-rpc&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">url</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;http://localhost:9292&quot;</span><span class="p">,</span><span class="w"> </span><span class="ss">version</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;1.0&quot;</span>
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span><span class="p">)</span><span class="o">]</span>
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="p">)</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="ss">skills</span><span class="p">:</span><span class="w">       </span><span class="o">[</span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">AgentSkill</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="nb">name</span><span class="p">:</span><span class="w"> </span><span class="s2">"greet"</span><span class="p">,</span><span class="w"> </span><span class="ss">description</span><span class="p">:</span><span class="w"> </span><span class="s2">"Says hello"</span><span class="p">,</span><span class="w"> </span><span class="ss">tags</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="s2">"demo"</span><span class="o">]</span><span class="p">)</span><span class="o">]</span><span class="p">,</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="ss">supported_interfaces</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">AgentInterface</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="ss">url</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://localhost:9292"</span><span class="p">)</span><span class="o">]</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="p">)</span>
 </span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code>, <code>description</code>, <code>version</code></td>
+<td></td>
+<td>Required</td>
+</tr>
+<tr>
+<td><code>capabilities</code></td>
+<td></td>
+<td><code>AgentCapabilities</code>, required</td>
+</tr>
+<tr>
+<td><code>skills</code></td>
+<td></td>
+<td>[<code>AgentSkill</code>], required</td>
+</tr>
+<tr>
+<td><code>supported_interfaces</code></td>
+<td></td>
+<td>[<code>AgentInterface</code>], required, in order of preference</td>
+</tr>
+<tr>
+<td><code>default_input_modes</code>, <code>default_output_modes</code></td>
+<td><code>["text/plain"]</code></td>
+<td>Media types</td>
+</tr>
+<tr>
+<td><code>provider</code></td>
+<td></td>
+<td><code>AgentProvider</code> with <code>organization</code> and <code>url</code></td>
+</tr>
+<tr>
+<td><code>security_schemes</code></td>
+<td></td>
+<td>Hash of name → <code>SecurityScheme</code></td>
+</tr>
+<tr>
+<td><code>security_requirements</code></td>
+<td></td>
+<td>e.g. <code>[{ "schemes" =&gt; { "bearer" =&gt; { "list" =&gt; [] } } }]</code></td>
+</tr>
+<tr>
+<td><code>documentation_url</code>, <code>icon_url</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>signatures</code></td>
+<td></td>
+<td>[<code>AgentCardSignature</code>]; not created or verified by the library</td>
+</tr>
+</tbody>
+</table>
+<p><code>card.valid?</code> tells whether the required fields are there.</p>
 <h3 id="agentcapabilities">AgentCapabilities<a class="headerlink" href="#agentcapabilities" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -2013,7 +2095,7 @@
 <td><code>streaming</code></td>
 <td>Boolean</td>
 <td>false</td>
-<td>Supports <code>tasks/sendSubscribe</code></td>
+<td>Supports <code>SendStreamingMessage</code></td>
 </tr>
 <tr>
 <td><code>push_notifications</code></td>
@@ -2025,7 +2107,13 @@
 <td><code>extended_agent_card</code></td>
 <td>Boolean</td>
 <td>false</td>
-<td>Exposes extended AgentCard at <code>GET /agentCard?extended=true</code></td>
+<td>Serves another card to authenticated clients (<code>GetExtendedAgentCard</code>)</td>
+</tr>
+<tr>
+<td><code>extensions</code></td>
+<td>[AgentExtension]</td>
+<td></td>
+<td><code>uri</code>, <code>description</code>, <code>required</code>, <code>params</code></td>
 </tr>
 </tbody>
 </table>
@@ -2040,28 +2128,105 @@
 </thead>
 <tbody>
 <tr>
+<td><code>id</code></td>
+<td>auto</td>
+<td>Derived from the name unless given</td>
+</tr>
+<tr>
 <td><code>name</code></td>
 <td>yes</td>
-<td>Skill identifier</td>
+<td></td>
 </tr>
 <tr>
 <td><code>description</code></td>
+<td>yes</td>
 <td></td>
-<td>Human-readable description</td>
 </tr>
 <tr>
-<td><code>input_schema</code></td>
-<td></td>
-<td>JSON Schema describing accepted input</td>
+<td><code>tags</code></td>
+<td>yes</td>
+<td>At least one</td>
 </tr>
 <tr>
-<td><code>output_schema</code></td>
+<td><code>examples</code></td>
 <td></td>
-<td>JSON Schema describing produced output</td>
+<td>Example prompts</td>
+</tr>
+<tr>
+<td><code>input_modes</code>, <code>output_modes</code></td>
+<td></td>
+<td>Override the card's defaults</td>
+</tr>
+<tr>
+<td><code>security_requirements</code></td>
+<td></td>
+<td>Override the card's</td>
 </tr>
 </tbody>
 </table>
 <h3 id="agentinterface">AgentInterface<a class="headerlink" href="#agentinterface" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Attribute</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>url</code></td>
+<td></td>
+<td>Endpoint URL, required</td>
+</tr>
+<tr>
+<td><code>protocol_binding</code></td>
+<td><code>"JSONRPC"</code></td>
+<td>Also <code>"GRPC"</code> or <code>"HTTP+JSON"</code>, if you serve those yourself</td>
+</tr>
+<tr>
+<td><code>protocol_version</code></td>
+<td><code>"1.0"</code></td>
+<td>Add a second interface with <code>"0.3"</code> to advertise that as well</td>
+</tr>
+<tr>
+<td><code>tenant</code></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="securityscheme">SecurityScheme<a class="headerlink" href="#securityscheme" title="Permanent link">&para;</a></h3>
+<p>Describes what clients must present. Checking it is up to your Rack middleware.</p>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">SecurityScheme</span><span class="o">.</span><span class="n">http</span><span class="p">(</span><span class="ss">scheme</span><span class="p">:</span><span class="w"> </span><span class="s2">"bearer"</span><span class="p">,</span><span class="w"> </span><span class="ss">bearer_format</span><span class="p">:</span><span class="w"> </span><span class="s2">"JWT"</span><span class="p">)</span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">SecurityScheme</span><span class="o">.</span><span class="n">api_key</span><span class="p">(</span><span class="ss">location</span><span class="p">:</span><span class="w"> </span><span class="s2">"header"</span><span class="p">,</span><span class="w"> </span><span class="nb">name</span><span class="p">:</span><span class="w"> </span><span class="s2">"X-API-Key"</span><span class="p">)</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">SecurityScheme</span><span class="o">.</span><span class="n">oauth2</span><span class="p">(</span><span class="ss">flows</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="err">…</span><span class="w"> </span><span class="p">})</span>
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">SecurityScheme</span><span class="o">.</span><span class="n">open_id_connect</span><span class="p">(</span><span class="ss">open_id_connect_url</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://…"</span><span class="p">)</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">SecurityScheme</span><span class="o">.</span><span class="n">mutual_tls</span>
+</span></code></pre></div>
+<hr />
+<h2 id="events">Events<a class="headerlink" href="#events" title="Permanent link">&para;</a></h2>
+<p>Events are emitted during streaming (<code>SendStreamingMessage</code>) and via push notifications.</p>
+<h3 id="taskstatusupdateevent">TaskStatusUpdateEvent<a class="headerlink" href="#taskstatusupdateevent" title="Permanent link">&para;</a></h3>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">TaskStatusUpdateEvent</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="ss">task_id</span><span class="p">:</span><span class="w">    </span><span class="n">task</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="ss">context_id</span><span class="p">:</span><span class="w"> </span><span class="n">task</span><span class="o">.</span><span class="n">context_id</span><span class="p">,</span>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="ss">status</span><span class="p">:</span><span class="w">     </span><span class="n">task</span><span class="o">.</span><span class="n">status</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="p">)</span>
+</span></code></pre></div>
+<p><code>event.final?</code> is true once the task has ended or is interrupted.</p>
+<h3 id="taskartifactupdateevent">TaskArtifactUpdateEvent<a class="headerlink" href="#taskartifactupdateevent" title="Permanent link">&para;</a></h3>
+<div class="language-ruby highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">TaskArtifactUpdateEvent</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="ss">task_id</span><span class="p">:</span><span class="w">    </span><span class="n">task</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span><span class="ss">context_id</span><span class="p">:</span><span class="w"> </span><span class="n">task</span><span class="o">.</span><span class="n">context_id</span><span class="p">,</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span><span class="ss">artifact</span><span class="p">:</span><span class="w">   </span><span class="n">artifact</span><span class="p">,</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">  </span><span class="ss">append</span><span class="p">:</span><span class="w">     </span><span class="kp">false</span><span class="p">,</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span><span class="ss">last_chunk</span><span class="p">:</span><span class="w"> </span><span class="kp">false</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="p">)</span>
+</span></code></pre></div>
+<hr />
+<h2 id="push-notification-models">Push notification models<a class="headerlink" href="#push-notification-models" title="Permanent link">&para;</a></h2>
+<h3 id="taskpushnotificationconfig">TaskPushNotificationConfig<a class="headerlink" href="#taskpushnotificationconfig" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -2071,51 +2236,23 @@
 </thead>
 <tbody>
 <tr>
-<td><code>type</code></td>
-<td>Binding type: <code>"json-rpc"</code>, <code>"http"</code>, <code>"grpc"</code></td>
-</tr>
-<tr>
 <td><code>url</code></td>
-<td>Endpoint URL</td>
+<td>Webhook URL, required</td>
 </tr>
 <tr>
-<td><code>version</code></td>
-<td>Protocol version</td>
+<td><code>id</code>, <code>task_id</code></td>
+<td>Set by the server</td>
+</tr>
+<tr>
+<td><code>token</code></td>
+<td>Sent back in <code>X-A2A-Notification-Token</code></td>
+</tr>
+<tr>
+<td><code>authentication</code></td>
+<td><code>AuthenticationInfo</code></td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2 id="events">Events<a class="headerlink" href="#events" title="Permanent link">&para;</a></h2>
-<p>Events are emitted during streaming (<code>tasks/sendSubscribe</code>) and via push notifications.</p>
-<h3 id="taskstatusupdateevent">TaskStatusUpdateEvent<a class="headerlink" href="#taskstatusupdateevent" title="Permanent link">&para;</a></h3>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">TaskStatusUpdateEvent</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="ss">task_id</span><span class="p">:</span><span class="w">    </span><span class="n">task</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">  </span><span class="ss">context_id</span><span class="p">:</span><span class="w"> </span><span class="n">task</span><span class="o">.</span><span class="n">context_id</span><span class="p">,</span>
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">  </span><span class="ss">status</span><span class="p">:</span><span class="w">     </span><span class="n">task</span><span class="o">.</span><span class="n">status</span><span class="p">,</span>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="w">  </span><span class="ss">final</span><span class="p">:</span><span class="w">      </span><span class="kp">true</span>
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="p">)</span>
-</span></code></pre></div>
-<h3 id="taskartifactupdateevent">TaskArtifactUpdateEvent<a class="headerlink" href="#taskartifactupdateevent" title="Permanent link">&para;</a></h3>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">TaskArtifactUpdateEvent</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="ss">task_id</span><span class="p">:</span><span class="w">    </span><span class="n">task</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="ss">context_id</span><span class="p">:</span><span class="w"> </span><span class="n">task</span><span class="o">.</span><span class="n">context_id</span><span class="p">,</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span><span class="ss">artifact</span><span class="p">:</span><span class="w">   </span><span class="n">artifact</span><span class="p">,</span>
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span><span class="ss">append</span><span class="p">:</span><span class="w">     </span><span class="kp">false</span><span class="p">,</span>
-</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span><span class="ss">last_chunk</span><span class="p">:</span><span class="w"> </span><span class="kp">false</span>
-</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="p">)</span>
-</span></code></pre></div>
-<hr />
-<h2 id="push-notification-models">Push notification models<a class="headerlink" href="#push-notification-models" title="Permanent link">&para;</a></h2>
-<h3 id="pushnotificationconfig">PushNotificationConfig<a class="headerlink" href="#pushnotificationconfig" title="Permanent link">&para;</a></h3>
-<div class="language-ruby highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">config</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">PushNotificationConfig</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="ss">webhook_url</span><span class="p">:</span><span class="w">          </span><span class="s2">&quot;https://example.com/hook&quot;</span><span class="p">,</span>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span><span class="ss">authentication_info</span><span class="p">:</span><span class="w">  </span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">AuthenticationInfo</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span><span class="ss">scheme</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;bearer&quot;</span><span class="p">,</span>
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span><span class="ss">value</span><span class="p">:</span><span class="w">  </span><span class="s2">&quot;&quot;</span><span class="w">   </span><span class="c1"># not used for JWT; PushSender generates the token from the private key</span>
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">  </span><span class="p">)</span>
-</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="p">)</span>
-</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="n">config</span><span class="o">.</span><span class="n">valid?</span><span class="w">   </span><span class="c1"># =&gt; true</span>
-</span></code></pre></div>
 <h3 id="authenticationinfo">AuthenticationInfo<a class="headerlink" href="#authenticationinfo" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -2127,15 +2264,11 @@
 <tbody>
 <tr>
 <td><code>scheme</code></td>
-<td><code>"bearer"</code> (JWT), <code>"token"</code> (static), or custom</td>
+<td>HTTP authentication scheme, such as <code>"Bearer"</code></td>
 </tr>
 <tr>
-<td><code>value</code></td>
-<td>Token value (used for <code>"token"</code> scheme)</td>
-</tr>
-<tr>
-<td><code>header_name</code></td>
-<td>Override header name (default: <code>"Authorization"</code>)</td>
+<td><code>credentials</code></td>
+<td>Sent after the scheme in <code>Authorization</code>; for <code>Bearer</code> without credentials <code>PushSender</code> signs a JWT</td>
 </tr>
 </tbody>
 </table>
@@ -2269,10 +2402,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

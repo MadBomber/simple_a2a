@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="../../assets/css/custom.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1302,10 +1302,10 @@
 </table>
 <hr />
 <h2 id="the-scenario">The scenario<a class="headerlink" href="#the-scenario" title="Permanent link">&para;</a></h2>
-<p>Three tasks (A, B, C) start simultaneously via <code>tasks/sendSubscribe</code>. Each runs a 10-step loop with 1-second pauses — a 10-second total runtime without intervention. After 3 seconds the client calls <code>tasks/cancel</code> on Task B. Task B transitions to <code>canceled</code>; Tasks A and C run to completion unaffected.</p>
+<p>Three tasks (A, B, C) start simultaneously via <code>SendStreamingMessage</code>. Each runs a 10-step loop with 1-second pauses — a 10-second total runtime without intervention. After 3 seconds the client calls <code>CancelTask</code> on Task B. Task B transitions to <code>canceled</code>; Tasks A and C run to completion unaffected.</p>
 <p>This demonstrates three protocol guarantees:</p>
 <ol>
-<li><strong>Mid-flight cancellation</strong> — <code>tasks/cancel</code> interrupts a running task without touching sibling tasks.</li>
+<li><strong>Mid-flight cancellation</strong> — <code>CancelTask</code> interrupts a running task without touching sibling tasks.</li>
 <li><strong>Cooperative cancellation</strong> — the executor checks <code>ctx.task.terminal?</code> between steps and exits cleanly when cancelled.</li>
 <li><strong>Terminal state isolation</strong> — the <code>canceled</code> state is terminal; subsequent executor steps are skipped.</li>
 </ol>
@@ -1321,17 +1321,17 @@
 </span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">      </span><span class="k">break</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">ctx</span><span class="o">.</span><span class="n">task</span><span class="o">.</span><span class="n">terminal?</span><span class="w">   </span><span class="c1"># exit early if cancelled</span>
 </span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">      </span><span class="nb">sleep</span><span class="w"> </span><span class="mi">1</span>
 </span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">      </span><span class="n">ctx</span><span class="o">.</span><span class="n">emit_artifact</span><span class="p">(</span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Artifact</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">        </span><span class="ss">parts</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Part</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">&quot;step </span><span class="si">#{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">/10&quot;</span><span class="p">)</span><span class="o">]</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">        </span><span class="ss">parts</span><span class="p">:</span><span class="w"> </span><span class="o">[</span><span class="no">A2A</span><span class="o">::</span><span class="no">Models</span><span class="o">::</span><span class="no">Part</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">"step </span><span class="si">#{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">/10"</span><span class="p">)</span><span class="o">]</span>
 </span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">      </span><span class="p">))</span>
 </span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">    </span><span class="k">end</span>
 </span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
 </span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">ctx</span><span class="o">.</span><span class="n">task</span><span class="o">.</span><span class="n">terminal?</span>
 </span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">    </span><span class="n">ctx</span><span class="o">.</span><span class="n">task</span><span class="o">.</span><span class="n">complete!</span>
-</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">    </span><span class="n">ctx</span><span class="o">.</span><span class="n">emit_status</span><span class="p">(</span><span class="ss">final</span><span class="p">:</span><span class="w"> </span><span class="kp">true</span><span class="p">)</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">    </span><span class="n">ctx</span><span class="o">.</span><span class="n">emit_status</span>
 </span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span><span class="k">end</span>
 </span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="k">end</span>
 </span></code></pre></div>
-<p>The <code>AgentCapabilities</code> declares <code>streaming: true</code> so clients know to use <code>tasks/sendSubscribe</code>.</p>
+<p>The <code>AgentCapabilities</code> declares <code>streaming: true</code> so clients know to use <code>SendStreamingMessage</code>.</p>
 <hr />
 <h2 id="client-concurrent-tasks-with-mid-flight-cancel">Client — concurrent tasks with mid-flight cancel<a class="headerlink" href="#client-concurrent-tasks-with-mid-flight-cancel" title="Permanent link">&para;</a></h2>
 <p>Three SSE subscriptions run in separate threads. Each thread captures its task ID from the first status event:</p>
@@ -1348,8 +1348,8 @@
 </span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">  </span><span class="k">end</span>
 </span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="k">end</span>
 </span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
-</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="nb">sleep</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="k">until</span><span class="w"> </span><span class="n">task_ids</span><span class="o">.</span><span class="n">key?</span><span class="p">(</span><span class="s2">&quot;B&quot;</span><span class="p">)</span>
-</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">client</span><span class="o">.</span><span class="n">cancel_task</span><span class="p">(</span><span class="n">task_ids</span><span class="o">[</span><span class="s2">&quot;B&quot;</span><span class="o">]</span><span class="p">)</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="nb">sleep</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="k">until</span><span class="w"> </span><span class="n">task_ids</span><span class="o">.</span><span class="n">key?</span><span class="p">(</span><span class="s2">"B"</span><span class="p">)</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">client</span><span class="o">.</span><span class="n">cancel_task</span><span class="p">(</span><span class="n">task_ids</span><span class="o">[</span><span class="s2">"B"</span><span class="o">]</span><span class="p">)</span>
 </span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">threads</span><span class="o">.</span><span class="n">each</span><span class="p">(</span><span class="o">&amp;</span><span class="ss">:join</span><span class="p">)</span>
 </span></code></pre></div>
 <p>After all threads finish, the client calls <code>client.get_task</code> for each ID and asserts the expected states:</p>
@@ -1368,12 +1368,12 @@
 </thead>
 <tbody>
 <tr>
-<td><code>tasks/cancel</code></td>
+<td><code>CancelTask</code></td>
 <td>Client sends a cancel request by task ID while the task is mid-execution</td>
 </tr>
 <tr>
 <td><code>canceled</code> terminal state</td>
-<td>Task B transitions to <code>canceled</code>; its SSE stream receives a final status event and closes</td>
+<td>Task B transitions to <code>canceled</code>; its SSE stream receives that status and closes</td>
 </tr>
 <tr>
 <td>Concurrent task isolation</td>
@@ -1381,7 +1381,7 @@
 </tr>
 <tr>
 <td><code>AgentExecutor#cancel</code></td>
-<td>Default implementation calls <code>task.cancel!</code> and emits a final status event</td>
+<td>Default implementation calls <code>task.cancel!</code> and emits the status</td>
 </tr>
 <tr>
 <td><code>TaskState</code> lifecycle</td>
@@ -1485,10 +1485,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

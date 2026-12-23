@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../assets/css/custom.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1348,66 +1348,66 @@
     <text x="30"  y="47"  fill="#e2e8f0" font-size="17" font-weight="700">01 Basic Usage</text>
     <text x="30"  y="67"  fill="#93c5fd" font-size="12">JSON-RPC request/response</text>
     <text x="30"  y="85"  fill="#cbd5e1" font-size="12">agent card discovery</text>
-    <text x="30"  y="103" fill="#cbd5e1" font-size="12">tasks/send · get · list · errors</text></p>
+    <text x="30"  y="103" fill="#cbd5e1" font-size="12">SendMessage · get · list · errors</text></p>
 <div class="language-text highlight"><pre><span></span><code>&lt;!-- 02 Streaming --&gt;
-&lt;text x=&quot;300&quot; y=&quot;47&quot;  fill=&quot;#e2e8f0&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot;&gt;02 Streaming&lt;/text&gt;
-&lt;text x=&quot;300&quot; y=&quot;67&quot;  fill=&quot;#86efac&quot; font-size=&quot;12&quot;&gt;tasks/sendSubscribe · SSE&lt;/text&gt;
-&lt;text x=&quot;300&quot; y=&quot;85&quot;  fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;working / completed status&lt;/text&gt;
-&lt;text x=&quot;300&quot; y=&quot;103&quot; fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;incremental artifact chunks&lt;/text&gt;
+&lt;text x="300" y="47"  fill="#e2e8f0" font-size="17" font-weight="700"&gt;02 Streaming&lt;/text&gt;
+&lt;text x="300" y="67"  fill="#86efac" font-size="12"&gt;SendStreamingMessage · SSE&lt;/text&gt;
+&lt;text x="300" y="85"  fill="#cbd5e1" font-size="12"&gt;working / completed status&lt;/text&gt;
+&lt;text x="300" y="103" fill="#cbd5e1" font-size="12"&gt;incremental artifact chunks&lt;/text&gt;
 
 &lt;!-- 03 LLM Research --&gt;
-&lt;text x=&quot;570&quot; y=&quot;47&quot;  fill=&quot;#e2e8f0&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot;&gt;03 LLM Research&lt;/text&gt;
-&lt;text x=&quot;570&quot; y=&quot;67&quot;  fill=&quot;#fcd34d&quot; font-size=&quot;12&quot;&gt;multi-agent · multi_server&lt;/text&gt;
-&lt;text x=&quot;570&quot; y=&quot;85&quot;  fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;parallel SSE · evaluator&lt;/text&gt;
-&lt;text x=&quot;570&quot; y=&quot;103&quot; fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;CLI + Sinatra web client&lt;/text&gt;
+&lt;text x="570" y="47"  fill="#e2e8f0" font-size="17" font-weight="700"&gt;03 LLM Research&lt;/text&gt;
+&lt;text x="570" y="67"  fill="#fcd34d" font-size="12"&gt;multi-agent · multi_server&lt;/text&gt;
+&lt;text x="570" y="85"  fill="#cbd5e1" font-size="12"&gt;parallel SSE · evaluator&lt;/text&gt;
+&lt;text x="570" y="103" fill="#cbd5e1" font-size="12"&gt;CLI + Sinatra web client&lt;/text&gt;
 
 &lt;!-- 04 Resubscribe --&gt;
-&lt;text x=&quot;30&quot;  y=&quot;167&quot; fill=&quot;#e2e8f0&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot;&gt;04 Resubscribe&lt;/text&gt;
-&lt;text x=&quot;30&quot;  y=&quot;187&quot; fill=&quot;#93c5fd&quot; font-size=&quot;12&quot;&gt;tasks/resubscribe&lt;/text&gt;
-&lt;text x=&quot;30&quot;  y=&quot;205&quot; fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;mid-stream join · snapshot&lt;/text&gt;
-&lt;text x=&quot;30&quot;  y=&quot;223&quot; fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;concurrent subscribers&lt;/text&gt;
+&lt;text x="30"  y="167" fill="#e2e8f0" font-size="17" font-weight="700"&gt;04 Resubscribe&lt;/text&gt;
+&lt;text x="30"  y="187" fill="#93c5fd" font-size="12"&gt;SubscribeToTask&lt;/text&gt;
+&lt;text x="30"  y="205" fill="#cbd5e1" font-size="12"&gt;mid-stream join · snapshot&lt;/text&gt;
+&lt;text x="30"  y="223" fill="#cbd5e1" font-size="12"&gt;concurrent subscribers&lt;/text&gt;
 
 &lt;!-- 05 Cancellation --&gt;
-&lt;text x=&quot;300&quot; y=&quot;167&quot; fill=&quot;#e2e8f0&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot;&gt;05 Cancellation&lt;/text&gt;
-&lt;text x=&quot;300&quot; y=&quot;187&quot; fill=&quot;#fcd34d&quot; font-size=&quot;12&quot;&gt;tasks/cancel&lt;/text&gt;
-&lt;text x=&quot;300&quot; y=&quot;205&quot; fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;concurrent tasks · lifecycle&lt;/text&gt;
-&lt;text x=&quot;300&quot; y=&quot;223&quot; fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;cooperative cancellation&lt;/text&gt;
+&lt;text x="300" y="167" fill="#e2e8f0" font-size="17" font-weight="700"&gt;05 Cancellation&lt;/text&gt;
+&lt;text x="300" y="187" fill="#fcd34d" font-size="12"&gt;CancelTask&lt;/text&gt;
+&lt;text x="300" y="205" fill="#cbd5e1" font-size="12"&gt;concurrent tasks · lifecycle&lt;/text&gt;
+&lt;text x="300" y="223" fill="#cbd5e1" font-size="12"&gt;cooperative cancellation&lt;/text&gt;
 
 &lt;!-- 06 Push Notifications --&gt;
-&lt;text x=&quot;570&quot; y=&quot;167&quot; fill=&quot;#e2e8f0&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot;&gt;06 Push Notifications&lt;/text&gt;
-&lt;text x=&quot;570&quot; y=&quot;187&quot; fill=&quot;#86efac&quot; font-size=&quot;12&quot;&gt;pushNotification/set/get/del&lt;/text&gt;
-&lt;text x=&quot;570&quot; y=&quot;205&quot; fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;webhook delivery · PushSender&lt;/text&gt;
-&lt;text x=&quot;570&quot; y=&quot;223&quot; fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;out-of-band events&lt;/text&gt;
+&lt;text x="570" y="167" fill="#e2e8f0" font-size="17" font-weight="700"&gt;06 Push Notifications&lt;/text&gt;
+&lt;text x="570" y="187" fill="#86efac" font-size="12"&gt;pushNotification/set/get/del&lt;/text&gt;
+&lt;text x="570" y="205" fill="#cbd5e1" font-size="12"&gt;webhook delivery&lt;/text&gt;
+&lt;text x="570" y="223" fill="#cbd5e1" font-size="12"&gt;out-of-band events&lt;/text&gt;
 
 &lt;!-- 07 Agent Chaining --&gt;
-&lt;text x=&quot;30&quot;  y=&quot;287&quot; fill=&quot;#e2e8f0&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot;&gt;07 Agent Chaining&lt;/text&gt;
-&lt;text x=&quot;30&quot;  y=&quot;307&quot; fill=&quot;#c4b5fd&quot; font-size=&quot;12&quot;&gt;A2A.client inside executor&lt;/text&gt;
-&lt;text x=&quot;30&quot;  y=&quot;325&quot; fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;agent-to-agent delegation&lt;/text&gt;
-&lt;text x=&quot;30&quot;  y=&quot;343&quot; fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;composable pipelines&lt;/text&gt;
+&lt;text x="30"  y="287" fill="#e2e8f0" font-size="17" font-weight="700"&gt;07 Agent Chaining&lt;/text&gt;
+&lt;text x="30"  y="307" fill="#c4b5fd" font-size="12"&gt;A2A.client inside executor&lt;/text&gt;
+&lt;text x="30"  y="325" fill="#cbd5e1" font-size="12"&gt;agent-to-agent delegation&lt;/text&gt;
+&lt;text x="30"  y="343" fill="#cbd5e1" font-size="12"&gt;composable pipelines&lt;/text&gt;
 
 &lt;!-- 08 Interrupted States --&gt;
-&lt;text x=&quot;300&quot; y=&quot;287&quot; fill=&quot;#e2e8f0&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot;&gt;08 Interrupted States&lt;/text&gt;
-&lt;text x=&quot;300&quot; y=&quot;307&quot; fill=&quot;#fcd34d&quot; font-size=&quot;12&quot;&gt;input_required · auth_required&lt;/text&gt;
-&lt;text x=&quot;300&quot; y=&quot;325&quot; fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;multi-turn conversations&lt;/text&gt;
-&lt;text x=&quot;300&quot; y=&quot;343&quot; fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;message context_id threading&lt;/text&gt;
+&lt;text x="300" y="287" fill="#e2e8f0" font-size="17" font-weight="700"&gt;08 Interrupted States&lt;/text&gt;
+&lt;text x="300" y="307" fill="#fcd34d" font-size="12"&gt;input_required · auth_required&lt;/text&gt;
+&lt;text x="300" y="325" fill="#cbd5e1" font-size="12"&gt;multi-turn conversations&lt;/text&gt;
+&lt;text x="300" y="343" fill="#cbd5e1" font-size="12"&gt;message context_id threading&lt;/text&gt;
 
 &lt;!-- 09 Multipart --&gt;
-&lt;text x=&quot;570&quot; y=&quot;287&quot; fill=&quot;#e2e8f0&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot;&gt;09 Multipart&lt;/text&gt;
-&lt;text x=&quot;570&quot; y=&quot;307&quot; fill=&quot;#5eead4&quot; font-size=&quot;12&quot;&gt;text · json · binary · url&lt;/text&gt;
-&lt;text x=&quot;570&quot; y=&quot;325&quot; fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;Part predicates · base64&lt;/text&gt;
-&lt;text x=&quot;570&quot; y=&quot;343&quot; fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;multi-type artifact&lt;/text&gt;
+&lt;text x="570" y="287" fill="#e2e8f0" font-size="17" font-weight="700"&gt;09 Multipart&lt;/text&gt;
+&lt;text x="570" y="307" fill="#5eead4" font-size="12"&gt;text · json · binary · url&lt;/text&gt;
+&lt;text x="570" y="325" fill="#cbd5e1" font-size="12"&gt;Part predicates · base64&lt;/text&gt;
+&lt;text x="570" y="343" fill="#cbd5e1" font-size="12"&gt;multi-type artifact&lt;/text&gt;
 
 &lt;!-- 10 Auth Headers --&gt;
-&lt;text x=&quot;30&quot;  y=&quot;407&quot; fill=&quot;#e2e8f0&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot;&gt;10 Auth Headers&lt;/text&gt;
-&lt;text x=&quot;30&quot;  y=&quot;427&quot; fill=&quot;#fda4af&quot; font-size=&quot;12&quot;&gt;A2A.client(headers:)&lt;/text&gt;
-&lt;text x=&quot;30&quot;  y=&quot;445&quot; fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;Bearer token middleware&lt;/text&gt;
-&lt;text x=&quot;30&quot;  y=&quot;463&quot; fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;Rack middleware composition&lt;/text&gt;
+&lt;text x="30"  y="407" fill="#e2e8f0" font-size="17" font-weight="700"&gt;10 Auth Headers&lt;/text&gt;
+&lt;text x="30"  y="427" fill="#fda4af" font-size="12"&gt;A2A.client(headers:)&lt;/text&gt;
+&lt;text x="30"  y="445" fill="#cbd5e1" font-size="12"&gt;Bearer token middleware&lt;/text&gt;
+&lt;text x="30"  y="463" fill="#cbd5e1" font-size="12"&gt;Rack middleware composition&lt;/text&gt;
 
 &lt;!-- 11 SQLite Storage --&gt;
-&lt;text x=&quot;300&quot; y=&quot;407&quot; fill=&quot;#e2e8f0&quot; font-size=&quot;17&quot; font-weight=&quot;700&quot;&gt;11 SQLite Storage&lt;/text&gt;
-&lt;text x=&quot;300&quot; y=&quot;427&quot; fill=&quot;#c4b5fd&quot; font-size=&quot;12&quot;&gt;Storage::Base injection&lt;/text&gt;
-&lt;text x=&quot;300&quot; y=&quot;445&quot; fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;WAL persistence · Brewfile&lt;/text&gt;
-&lt;text x=&quot;300&quot; y=&quot;463&quot; fill=&quot;#cbd5e1&quot; font-size=&quot;12&quot;&gt;cross-restart task survival&lt;/text&gt;
+&lt;text x="300" y="407" fill="#e2e8f0" font-size="17" font-weight="700"&gt;11 SQLite Storage&lt;/text&gt;
+&lt;text x="300" y="427" fill="#c4b5fd" font-size="12"&gt;Storage::Base injection&lt;/text&gt;
+&lt;text x="300" y="445" fill="#cbd5e1" font-size="12"&gt;WAL persistence · Brewfile&lt;/text&gt;
+&lt;text x="300" y="463" fill="#cbd5e1" font-size="12"&gt;cross-restart task survival&lt;/text&gt;
 </code></pre></div>
 <p></g>
 </svg></p>
@@ -1641,10 +1641,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -33,10 +33,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="../../assets/css/custom.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1547,13 +1547,14 @@
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="ss">agent_card</span><span class="p">:</span><span class="w">  </span><span class="n">card</span><span class="p">,</span><span class="w">        </span><span class="c1"># A2A::Models::AgentCard (required)</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="ss">executor</span><span class="p">:</span><span class="w">    </span><span class="no">MyExecutor</span><span class="o">.</span><span class="n">new</span><span class="p">,</span><span class="w">  </span><span class="c1"># A2A::Server::AgentExecutor subclass (required)</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="ss">storage</span><span class="p">:</span><span class="w">     </span><span class="no">A2A</span><span class="o">::</span><span class="no">Storage</span><span class="o">::</span><span class="no">Memory</span><span class="o">.</span><span class="n">new</span><span class="p">,</span><span class="w">  </span><span class="c1"># default</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="ss">push_sender</span><span class="p">:</span><span class="w"> </span><span class="kp">nil</span><span class="p">,</span><span class="w">         </span><span class="c1"># A2A::Server::PushSender instance, optional</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="ss">host</span><span class="p">:</span><span class="w">        </span><span class="s2">&quot;localhost&quot;</span><span class="p">,</span><span class="w"> </span><span class="c1"># default</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="ss">port</span><span class="p">:</span><span class="w">        </span><span class="mi">9292</span><span class="w">         </span><span class="c1"># default</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">server</span><span class="o">.</span><span class="n">run</span><span class="w">          </span><span class="c1"># blocks — starts Falcon</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">server</span><span class="o">.</span><span class="n">rack_app</span><span class="w">     </span><span class="c1"># returns the Rack app (useful for embedding in other servers)</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="ss">push_sender</span><span class="p">:</span><span class="w"> </span><span class="kp">nil</span><span class="p">,</span><span class="w">         </span><span class="c1"># A2A::Server::PushSender; needed to deliver to webhooks</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="ss">extended_agent_card</span><span class="p">:</span><span class="w"> </span><span class="kp">nil</span><span class="p">,</span><span class="w"> </span><span class="c1"># AgentCard, or a callable given the Rack env</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="ss">host</span><span class="p">:</span><span class="w">        </span><span class="s2">"localhost"</span><span class="p">,</span><span class="w"> </span><span class="c1"># default</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span><span class="ss">port</span><span class="p">:</span><span class="w">        </span><span class="mi">9292</span><span class="w">         </span><span class="c1"># default</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">)</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="n">server</span><span class="o">.</span><span class="n">run</span><span class="w">          </span><span class="c1"># blocks — starts Falcon</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="n">server</span><span class="o">.</span><span class="n">rack_app</span><span class="w">     </span><span class="c1"># returns the Rack app (useful for embedding in other servers)</span>
 </span></code></pre></div>
 <p>Convenience factory:</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">server</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">A2A</span><span class="o">.</span><span class="n">server</span><span class="p">(</span><span class="ss">agent_card</span><span class="p">:</span><span class="w"> </span><span class="n">card</span><span class="p">,</span><span class="w"> </span><span class="ss">executor</span><span class="p">:</span><span class="w"> </span><span class="no">MyExecutor</span><span class="o">.</span><span class="n">new</span><span class="p">)</span>
@@ -1564,11 +1565,11 @@
 <p>Hosts multiple A2A agents in one Falcon process by mounting each agent at its own URL path. Use this when you want independent AgentCards, executors, storage, and SSE channels behind one port.</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">server</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">A2A</span><span class="o">.</span><span class="n">multi_server</span><span class="p">(</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="ss">agents</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="s2">&quot;/anthropic&quot;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">agent_card</span><span class="p">:</span><span class="w"> </span><span class="n">anthropic_card</span><span class="p">,</span><span class="w"> </span><span class="ss">executor</span><span class="p">:</span><span class="w"> </span><span class="no">AnthropicExecutor</span><span class="o">.</span><span class="n">new</span><span class="w"> </span><span class="p">},</span>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="s2">&quot;/openai&quot;</span><span class="w">    </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">agent_card</span><span class="p">:</span><span class="w"> </span><span class="n">openai_card</span><span class="p">,</span><span class="w">    </span><span class="ss">executor</span><span class="p">:</span><span class="w"> </span><span class="no">OpenAIExecutor</span><span class="o">.</span><span class="n">new</span><span class="w"> </span><span class="p">},</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="s2">&quot;/evaluator&quot;</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">agent_card</span><span class="p">:</span><span class="w"> </span><span class="n">evaluator_card</span><span class="p">,</span><span class="w"> </span><span class="ss">executor</span><span class="p">:</span><span class="w"> </span><span class="no">EvaluatorExecutor</span><span class="o">.</span><span class="n">new</span><span class="w"> </span><span class="p">}</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="s2">"/anthropic"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">agent_card</span><span class="p">:</span><span class="w"> </span><span class="n">anthropic_card</span><span class="p">,</span><span class="w"> </span><span class="ss">executor</span><span class="p">:</span><span class="w"> </span><span class="no">AnthropicExecutor</span><span class="o">.</span><span class="n">new</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">    </span><span class="s2">"/openai"</span><span class="w">    </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">agent_card</span><span class="p">:</span><span class="w"> </span><span class="n">openai_card</span><span class="p">,</span><span class="w">    </span><span class="ss">executor</span><span class="p">:</span><span class="w"> </span><span class="no">OpenAIExecutor</span><span class="o">.</span><span class="n">new</span><span class="w"> </span><span class="p">},</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">    </span><span class="s2">"/evaluator"</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="ss">agent_card</span><span class="p">:</span><span class="w"> </span><span class="n">evaluator_card</span><span class="p">,</span><span class="w"> </span><span class="ss">executor</span><span class="p">:</span><span class="w"> </span><span class="no">EvaluatorExecutor</span><span class="o">.</span><span class="n">new</span><span class="w"> </span><span class="p">}</span>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">  </span><span class="p">},</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="ss">host</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;localhost&quot;</span><span class="p">,</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="ss">host</span><span class="p">:</span><span class="w"> </span><span class="s2">"localhost"</span><span class="p">,</span>
 </span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">  </span><span class="ss">port</span><span class="p">:</span><span class="w"> </span><span class="mi">9292</span>
 </span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="p">)</span>
 </span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
@@ -1587,7 +1588,7 @@
 <tr>
 <td><code>:agent_card</code></td>
 <td>Yes</td>
-<td>AgentCard returned by that path's <code>/agentCard</code> endpoint</td>
+<td>AgentCard returned by that path's <code>/.well-known/agent-card.json</code> endpoint</td>
 </tr>
 <tr>
 <td><code>:executor</code></td>
@@ -1603,6 +1604,11 @@
 <td><code>:push_sender</code></td>
 <td>No</td>
 <td>Push notification sender for that path</td>
+</tr>
+<tr>
+<td><code>:extended_agent_card</code></td>
+<td>No</td>
+<td>Card for authenticated clients, or a callable</td>
 </tr>
 </tbody>
 </table>
@@ -1621,7 +1627,7 @@
 </span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
 </span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span><span class="c1"># Optional: handle task cancellation</span>
 </span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">cancel</span><span class="p">(</span><span class="n">ctx</span><span class="p">)</span>
-</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">    </span><span class="c1"># default implementation calls ctx.task.cancel! and emits a final status event</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">    </span><span class="c1"># default implementation calls ctx.task.cancel! and emits the status</span>
 </span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">    </span><span class="k">super</span>
 </span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">  </span><span class="k">end</span>
 </span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="k">end</span>
@@ -1637,12 +1643,13 @@
 </span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">ctx</span><span class="o">.</span><span class="n">config</span><span class="w">        </span><span class="c1"># =&gt; Hash (arbitrary per-request config, default {})</span>
 </span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
 </span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">ctx</span><span class="o">.</span><span class="n">save_task</span><span class="w">           </span><span class="c1"># persists task to storage</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">ctx</span><span class="o">.</span><span class="n">emit_status</span><span class="p">(</span><span class="ss">final</span><span class="p">:</span><span class="w"> </span><span class="kp">false</span><span class="p">)</span><span class="w">          </span><span class="c1"># publishes TaskStatusUpdateEvent</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">ctx</span><span class="o">.</span><span class="n">emit_status</span><span class="w">         </span><span class="c1"># publishes TaskStatusUpdateEvent</span>
 </span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="n">ctx</span><span class="o">.</span><span class="n">emit_artifact</span><span class="p">(</span><span class="n">artifact</span><span class="p">,</span><span class="w"> </span><span class="ss">append</span><span class="p">:</span><span class="w"> </span><span class="kp">false</span><span class="p">,</span><span class="w"> </span><span class="ss">last_chunk</span><span class="p">:</span><span class="w"> </span><span class="kp">false</span><span class="p">)</span><span class="w">  </span><span class="c1"># publishes TaskArtifactUpdateEvent</span>
 </span></code></pre></div>
+<p><code>emit_status(final: true)</code> from earlier versions is accepted and ignored: 1.0 derives it from the state.</p>
 <hr />
 <h2 id="serverresumecontext">Server::ResumeContext<a class="headerlink" href="#serverresumecontext" title="Permanent link">&para;</a></h2>
-<p>A <code>Context</code> subclass for resumed tasks (after <code>input_required</code> or <code>auth_required</code>).</p>
+<p>Passed instead of <code>Context</code> when a message names a task that was waiting (<code>input_required</code> or <code>auth_required</code>). <code>ctx.task</code> is the waiting task and <code>ctx.message</code> the message that started it.</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Additional attribute:</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">ctx</span><span class="o">.</span><span class="n">resume_message</span><span class="w">   </span><span class="c1"># =&gt; A2A::Models::Message (the new input from the user)</span>
 </span></code></pre></div>
@@ -1653,7 +1660,7 @@
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
 </span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">queue</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">broadcast</span><span class="o">.</span><span class="n">subscribe</span><span class="w">           </span><span class="c1"># returns a RactorQueue for this subscriber</span>
 </span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">broadcast</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span><span class="w"> </span><span class="n">event</span><span class="p">)</span><span class="w">     </span><span class="c1"># fans event out to all subscriber queues</span>
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">broadcast</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">&quot;something failed&quot;</span><span class="p">)</span><span class="w">  </span><span class="c1"># fans a BroadcastError sentinel to all queues</span>
+</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">broadcast</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"something failed"</span><span class="p">)</span><span class="w">  </span><span class="c1"># fans a BroadcastError sentinel to all queues</span>
 </span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">broadcast</span><span class="o">.</span><span class="n">close</span><span class="w">                       </span><span class="c1"># fans the DONE sentinel — signals end of stream</span>
 </span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="n">broadcast</span><span class="o">.</span><span class="n">unsubscribe</span><span class="p">(</span><span class="n">queue</span><span class="p">)</span><span class="w">          </span><span class="c1"># removes one subscriber</span>
 </span></code></pre></div>
@@ -1666,33 +1673,30 @@
 </span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">registry</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">task_id</span><span class="p">)</span><span class="w">                  </span><span class="c1"># =&gt; TaskBroadcast or nil</span>
 </span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">registry</span><span class="o">.</span><span class="n">unregister</span><span class="p">(</span><span class="n">task_id</span><span class="p">)</span><span class="w">            </span><span class="c1"># called when the executor finishes</span>
 </span></code></pre></div>
-<p><code>tasks/resubscribe</code> and <code>tasks/cancel</code> use <code>registry.find</code> to locate the live broadcast for a running task.</p>
+<p><code>SubscribeToTask</code> and <code>CancelTask</code> use <code>registry.find</code> to locate the live broadcast for a running task.</p>
 <hr />
 <h2 id="serverpushconfigstore">Server::PushConfigStore<a class="headerlink" href="#serverpushconfigstore" title="Permanent link">&para;</a></h2>
-<p>In-memory store for push notification configurations, keyed by task ID. One instance is created per <code>Server::App</code> and exposed as <code>App.push_config_store</code>. You rarely interact with this directly — the four <code>tasks/pushNotification/*</code> handlers use it automatically.</p>
+<p>In-memory store of webhooks, by task and config ID. One is created per <code>Server::App</code>; you rarely use it directly.</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">store</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">A2A</span><span class="o">::</span><span class="no">Server</span><span class="o">::</span><span class="no">PushConfigStore</span><span class="o">.</span><span class="n">new</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">store</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span><span class="w"> </span><span class="n">config</span><span class="p">)</span><span class="w">   </span><span class="c1"># =&gt; config — stores or replaces the config for this task</span>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">store</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">task_id</span><span class="p">)</span><span class="w">           </span><span class="c1"># =&gt; PushNotificationConfig or nil</span>
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">store</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="n">task_id</span><span class="p">)</span><span class="w">        </span><span class="c1"># =&gt; the deleted config or nil</span>
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">store</span><span class="o">.</span><span class="n">list</span><span class="w">                   </span><span class="c1"># =&gt; { task_id =&gt; config, … } snapshot</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">store</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span><span class="w"> </span><span class="n">config</span><span class="p">)</span><span class="w">        </span><span class="c1"># =&gt; config, with its id and task_id filled in</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">store</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">task_id</span><span class="p">)</span><span class="w">                </span><span class="c1"># =&gt; the first config, or nil</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">store</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span><span class="w"> </span><span class="n">config_id</span><span class="p">)</span><span class="w">     </span><span class="c1"># =&gt; TaskPushNotificationConfig or nil</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">store</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="n">task_id</span><span class="p">)</span><span class="w">               </span><span class="c1"># =&gt; [config, …]</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="n">store</span><span class="o">.</span><span class="n">delete</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span><span class="w"> </span><span class="n">config_id</span><span class="p">)</span><span class="w">  </span><span class="c1"># without config_id, deletes all the task's configs</span>
 </span></code></pre></div>
 <hr />
 <h2 id="serverpushsender">Server::PushSender<a class="headerlink" href="#serverpushsender" title="Permanent link">&para;</a></h2>
-<p>Delivers webhook push notifications.</p>
+<p>Delivers one event to one webhook. The server calls it; see the <a href="../../guides/push-notifications/">guide</a>.</p>
 <div class="language-ruby highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">sender</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="no">A2A</span><span class="o">::</span><span class="no">Server</span><span class="o">::</span><span class="no">PushSender</span><span class="o">.</span><span class="n">new</span><span class="p">(</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="ss">private_key</span><span class="p">:</span><span class="w"> </span><span class="no">OpenSSL</span><span class="o">::</span><span class="no">PKey</span><span class="o">::</span><span class="no">RSA</span><span class="o">.</span><span class="n">generate</span><span class="p">(</span><span class="mi">2048</span><span class="p">),</span><span class="w">  </span><span class="c1"># for JWT signing</span>
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span><span class="ss">key_id</span><span class="p">:</span><span class="w">      </span><span class="s2">&quot;my-key-id&quot;</span><span class="p">,</span>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span><span class="ss">issuer</span><span class="p">:</span><span class="w">      </span><span class="s2">&quot;my-agent&quot;</span>
-</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="p">)</span>
-</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
-</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="n">sender</span><span class="o">.</span><span class="n">deliver</span><span class="p">(</span><span class="n">push_config</span><span class="p">,</span><span class="w"> </span><span class="n">event</span><span class="p">)</span><span class="w">   </span><span class="c1"># =&gt; true (success) or false (failure)</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="ss">private_key</span><span class="p">:</span><span class="w"> </span><span class="no">OpenSSL</span><span class="o">::</span><span class="no">PKey</span><span class="o">::</span><span class="no">RSA</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">pem</span><span class="p">),</span><span class="w">  </span><span class="c1"># to sign JWTs, optional</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span><span class="ss">key_id</span><span class="p">:</span><span class="w">      </span><span class="s2">"my-key-id"</span><span class="p">,</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span><span class="ss">issuer</span><span class="p">:</span><span class="w">      </span><span class="s2">"my-agent"</span><span class="p">,</span>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">  </span><span class="ss">allow_private_networks</span><span class="p">:</span><span class="w"> </span><span class="kp">false</span><span class="w">              </span><span class="c1"># default</span>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="p">)</span>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="n">sender</span><span class="o">.</span><span class="n">deliver</span><span class="p">(</span><span class="n">config</span><span class="p">,</span><span class="w"> </span><span class="n">event</span><span class="p">)</span><span class="w">   </span><span class="c1"># =&gt; true (success) or false (failure)</span>
 </span></code></pre></div>
-<p>Schemes:</p>
-<ul>
-<li><code>"bearer"</code> — signs a JWT with <code>RS256</code> and sends <code>Authorization: Bearer &lt;token&gt;</code></li>
-<li><code>"token"</code> — sends the static value as <code>Authorization: Token &lt;value&gt;</code> (or custom header)</li>
-</ul>
 <hr />
 <h2 id="serverapp">Server::App<a class="headerlink" href="#serverapp" title="Permanent link">&para;</a></h2>
 <p>The Roda-based Rack application. You don't instantiate this directly — <code>Server::Base</code> configures and freezes it.</p>
@@ -1708,8 +1712,13 @@
 <tbody>
 <tr>
 <td><code>GET</code></td>
-<td><code>/agentCard</code></td>
+<td><code>/.well-known/agent-card.json</code></td>
 <td>Returns the AgentCard as JSON</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/agentCard</code></td>
+<td>The same card, at the path used before 1.0</td>
 </tr>
 <tr>
 <td><code>POST</code></td>
@@ -1848,10 +1857,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.path", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share", "header.autohide", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit", "content.action.view"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
